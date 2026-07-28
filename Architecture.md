@@ -250,10 +250,15 @@ dibebankan ke organizer.
 `refund.request` untuk order paid milik organisasinya. Action membuat refund
 `source = organizer` dan `status = requested`. Nilai `source` merekam inisiator dan
 tidak berubah ketika admin meninjau request; admin yang menyetujui dicatat pada
-`approved_by`. `ReviewRefundRequest` hanya untuk admin: reject mengakhiri request,
-sedangkan approve meneruskan ke `ProcessFullRefund`. Refund otomatis
-`source = system` melewati review manual tetapi tetap memakai processor idempotent
-yang sama.
+`approved_by`. `ReviewRefundRequest` hanya untuk admin dan hanya menangani refund
+`source = organizer` yang masih requested: reject mengakhiri request, sedangkan
+approve meneruskan ke `ProcessFullRefund`.
+
+Refund yang diinisiasi langsung oleh admin dibuat dengan
+`source = platform_admin`, dapat dimulai dari status approved, dan diteruskan
+langsung ke `ProcessFullRefund` tanpa melewati `ReviewRefundRequest`. Refund otomatis
+`source = system` juga melewati review manual, tetapi seluruh jalur tetap memakai
+processor idempotent yang sama.
 
 Perubahan platform default dan organization override memakai action terpisah,
 policy admin, validation 0 sampai 10000 bps, dan audit log.

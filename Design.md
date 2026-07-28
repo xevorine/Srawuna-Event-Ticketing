@@ -294,12 +294,27 @@ sudah dipakai tidak dihapus permanen, hanya dinonaktifkan.
 ### Moderation dan Transactions
 
 Admin memakai preview event yang sama dengan peserta. Pencarian transaksi menerima
-order number, public ID, email, atau provider reference. Refund selalu menampilkan
-dampak ke payment, ticket, commission reversal, dan organizer net.
+order number, public ID, email, atau provider reference. Detail transaksi menampilkan
+timeline order dan payment serta tautan menuju halaman Refund ketika order memenuhi
+syarat full refund.
 
-Admin memiliki antrean refund request. Detail request menampilkan organizer, order,
-reason, tiket, riwayat check-in, dan total. Aksi approve meneruskan full refund ke
-processing; reject wajib mencatat alasan keputusan.
+### Refund Management
+
+Menu Refund membuka halaman terpisah `/admin/refunds`, bukan sub-view Transaksi.
+Halaman memiliki tab `Request Organizer` dan `Semua Refund`, pencarian berdasarkan
+order number, public ID, email, atau provider reference, serta filter source dan
+status.
+
+Antrean `Request Organizer` hanya memuat refund `source = organizer` berstatus
+requested. Detail request menampilkan organizer, order, reason, tiket, riwayat
+check-in, total, serta dampak ke payment, commission reversal, dan organizer net.
+Aksi approve mencatat `approved_by` dan meneruskan full refund ke processing; reject
+wajib mencatat alasan keputusan.
+
+Admin juga dapat menginisiasi full refund langsung dari order paid yang eligible.
+Flow ini wajib meminta reason dan confirmation, membuat refund
+`source = platform_admin` mulai dari approved, lalu langsung menjalankan processing
+tanpa masuk antrean review.
 
 MVP hanya menyediakan full refund. Dialog konfirmasi menampilkan seluruh tiket yang
 akan dibatalkan dan total penuh yang dikembalikan; tidak ada input nominal atau
