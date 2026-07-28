@@ -2,24 +2,39 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // 1. Seed Roles
+        $adminRole = Role::create(['name' => 'admin']);
+        $organizerRole = Role::create(['name' => 'organizer']);
+        $participantRole = Role::create(['name' => 'participant']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // 2. Seed Users and attach Roles
+        $adminUser = User::factory()->create([
+            'name' => 'Platform Admin',
+            'email' => 'admin@srawuna.test',
         ]);
+        $adminUser->roles()->attach($adminRole);
+
+        $organizerUser = User::factory()->create([
+            'name' => 'Event Organizer',
+            'email' => 'organizer@srawuna.test',
+        ]);
+        $organizerUser->roles()->attach($organizerRole);
+
+        $participantUser = User::factory()->create([
+            'name' => 'Ticket Buyer',
+            'email' => 'participant@srawuna.test',
+        ]);
+        $participantUser->roles()->attach($participantRole);
     }
 }

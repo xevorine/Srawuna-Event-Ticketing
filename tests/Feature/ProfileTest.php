@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -63,6 +64,10 @@ class ProfileTest extends TestCase
 
     public function test_user_can_delete_their_account(): void
     {
+        DB::listen(function ($query) {
+            fwrite(STDERR, 'SQL: '.$query->sql.' ['.implode(', ', $query->bindings)."]\n");
+        });
+
         $user = User::factory()->create();
 
         $response = $this
@@ -76,7 +81,8 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertNotNull($user->fresh());
+        $this->assertTrue($user->fresh()->trashed());
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
