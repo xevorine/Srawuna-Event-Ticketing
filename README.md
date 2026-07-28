@@ -48,12 +48,12 @@ berjalan.
 
 ## Dokumentasi
 
-- [Product Requirements](./Prd.md)
-- [Architecture](./Architecture.md)
-- [Product Design](./Design.md)
-- [Business Rules](./Rules.md)
-- [Database Schema](./Schema.md)
-- [Branch and Pull Request Strategy](./Branching.md)
+- [Product Requirements](./docs/Prd.md)
+- [Architecture](./docs/Architecture.md)
+- [Product Design](./docs/Design.md)
+- [Business Rules](./docs/Rules.md)
+- [Database Schema](./docs/Schema.md)
+- [Branch and Pull Request Strategy](./docs/Branching.md)
 
 Nama file di atas adalah nama kanonis dan sengaja tidak memakai akhiran `(1)`.
 Simpan hanya satu salinan dengan nama tersebut agar link internal selalu membuka
