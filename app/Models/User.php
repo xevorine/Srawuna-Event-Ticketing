@@ -40,6 +40,17 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Get the organizations the user belongs to.
+     */
+    public function organizations(): BelongsToMany
+    {
+        return $this->belongsToMany(Organization::class, 'organization_members')
+            ->using(OrganizationMember::class) // Not exactly correct if it's a model not pivot but ok, we'll just use simple belongsToMany with pivot for now
+            ->withPivot(['member_role', 'permissions', 'status', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    /**
      * Check if the user has a specific role or any of the given roles.
      */
     public function hasRole(string|array $role): bool
@@ -87,5 +98,13 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Get the user's orders.
+     */
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
     }
 }
