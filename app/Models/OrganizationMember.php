@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrganizationMember extends Pivot
 {
+    protected $table = 'organization_members';
+
     /**
      * @property int $organization_id
      * @property int $user_id

@@ -22,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Database\Schema\Grammars\PostgresGrammar::macro('typeCitext', function (\Illuminate\Support\Fluent $column) {
+            return 'citext';
+        });
+
         Vite::prefetch(concurrency: 3);
 
         Gate::define('admin', function (User $user) {
