@@ -99,4 +99,12 @@ class User extends Authenticatable implements MustVerifyEmail
             'last_login_at' => 'datetime',
         ];
     }
+
+    /**
+     * Get the user's orders.
+     */
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

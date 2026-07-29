@@ -67,4 +67,30 @@ class TicketType extends Model
             get: fn (mixed $value, array $attributes) => $attributes['capacity'] - $attributes['sold_quantity'] - $attributes['reserved_quantity'],
         );
     }
+
+    /**
+     * Atomically reserve tickets if enough capacity is available.
+     * 
+     * @param int $quantity
+     * @return bool
+     */
+    public function reserve(int $quantity): bool
+    {
+        return (bool) static::where('id', $this->id)
+            ->whereRaw('capacity - sold_quantity - reserved_quantity >= ?', [$quantity])
+            ->increment('reserved_quantity', $quantity);
+    }
+
+    /**
+     * Atomically release reserved tickets.
+     * 
+     * @param int $quantity
+     * @return void
+     */
+    public function release(int $quantity): void
+    {
+        static::where('id', $this->id)
+            ->where('reserved_quantity', '>=', $quantity)
+            ->decrement('reserved_quantity', $quantity);
+    }
 }
