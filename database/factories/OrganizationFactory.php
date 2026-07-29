@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\OrganizationStatus;
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -23,7 +24,7 @@ class OrganizationFactory extends Factory
             'legal_name' => fake()->companySuffix(),
             'email' => fake()->unique()->safeEmail(),
             'phone' => fake()->phoneNumber(),
-            'status' => \App\Enums\OrganizationStatus::Approved->value,
+            'status' => OrganizationStatus::Approved->value,
             'commission_rate_bps' => 500,
         ];
     }

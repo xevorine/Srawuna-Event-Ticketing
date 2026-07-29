@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use App\Enums\OrganizationStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Organization extends Model
 {
@@ -55,6 +54,7 @@ class Organization extends Model
     public function getEffectiveCommissionRateBpsAttribute(): int
     {
         $setting = PlatformSetting::current();
+
         return $this->commission_rate_bps ?? ($setting ? $setting->default_commission_rate_bps : 0);
     }
 }

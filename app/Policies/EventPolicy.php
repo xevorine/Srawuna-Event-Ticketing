@@ -2,9 +2,13 @@
 
 namespace App\Policies;
 
+use App\Enums\EventStatus;
+use App\Enums\OrganizationMemberStatus;
+use App\Enums\OrganizationRole;
 use App\Models\Event;
+use App\Models\Organization;
+use App\Models\OrganizationMember;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class EventPolicy
 {
@@ -21,7 +25,7 @@ class EventPolicy
      */
     public function view(?User $user, Event $event): bool
     {
-        if ($event->status === \App\Enums\EventStatus::Published->value) {
+        if ($event->status === EventStatus::Published->value) {
             return true;
         }
 
@@ -33,9 +37,9 @@ class EventPolicy
             return true;
         }
 
-        $member = \App\Models\OrganizationMember::where('organization_id', $event->organization_id)
+        $member = OrganizationMember::where('organization_id', $event->organization_id)
             ->where('user_id', $user->id)
-            ->where('status', \App\Enums\OrganizationMemberStatus::Active)
+            ->where('status', OrganizationMemberStatus::Active)
             ->first();
 
         return $member !== null;
@@ -44,15 +48,15 @@ class EventPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, \App\Models\Organization $organization): bool
+    public function create(User $user, Organization $organization): bool
     {
         if ($user->isAdmin()) {
             return true;
         }
 
-        $member = \App\Models\OrganizationMember::where('organization_id', $organization->id)
+        $member = OrganizationMember::where('organization_id', $organization->id)
             ->where('user_id', $user->id)
-            ->where('status', \App\Enums\OrganizationMemberStatus::Active)
+            ->where('status', OrganizationMemberStatus::Active)
             ->first();
 
         return $member !== null && $member->hasCapability('event.create');
@@ -67,9 +71,9 @@ class EventPolicy
             return true;
         }
 
-        $member = \App\Models\OrganizationMember::where('organization_id', $event->organization_id)
+        $member = OrganizationMember::where('organization_id', $event->organization_id)
             ->where('user_id', $user->id)
-            ->where('status', \App\Enums\OrganizationMemberStatus::Active)
+            ->where('status', OrganizationMemberStatus::Active)
             ->first();
 
         return $member !== null && $member->hasCapability('event.update');
@@ -84,9 +88,9 @@ class EventPolicy
             return true;
         }
 
-        $member = \App\Models\OrganizationMember::where('organization_id', $event->organization_id)
+        $member = OrganizationMember::where('organization_id', $event->organization_id)
             ->where('user_id', $user->id)
-            ->where('status', \App\Enums\OrganizationMemberStatus::Active)
+            ->where('status', OrganizationMemberStatus::Active)
             ->first();
 
         return $member !== null && $member->hasCapability('event.delete');
@@ -101,16 +105,16 @@ class EventPolicy
             return true;
         }
 
-        $member = \App\Models\OrganizationMember::where('organization_id', $event->organization_id)
+        $member = OrganizationMember::where('organization_id', $event->organization_id)
             ->where('user_id', $user->id)
-            ->where('status', \App\Enums\OrganizationMemberStatus::Active)
+            ->where('status', OrganizationMemberStatus::Active)
             ->first();
 
         if ($member === null) {
             return false;
         }
 
-        return in_array($member->member_role, [\App\Enums\OrganizationRole::Owner, \App\Enums\OrganizationRole::Admin], true);
+        return in_array($member->member_role, [OrganizationRole::Owner, OrganizationRole::Admin], true);
     }
 
     /**

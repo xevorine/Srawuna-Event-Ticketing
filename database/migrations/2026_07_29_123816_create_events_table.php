@@ -45,7 +45,7 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampsTz();
             $table->softDeletesTz();
-            
+
             $table->index(['organization_id', 'status', 'starts_at']);
             $table->index(['status', 'starts_at']);
             $table->index(['category_id', 'status']);

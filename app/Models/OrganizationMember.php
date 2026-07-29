@@ -4,8 +4,9 @@ namespace App\Models;
 
 use App\Enums\OrganizationMemberStatus;
 use App\Enums\OrganizationRole;
-use Illuminate\Database\Eloquent\Relations\Pivot;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class OrganizationMember extends Pivot
 {
@@ -14,10 +15,10 @@ class OrganizationMember extends Pivot
     /**
      * @property int $organization_id
      * @property int $user_id
-     * @property \App\Enums\OrganizationRole $member_role
+     * @property OrganizationRole $member_role
      * @property array $permissions
-     * @property \App\Enums\OrganizationMemberStatus $status
-     * @property \Carbon\Carbon|null $joined_at
+     * @property OrganizationMemberStatus $status
+     * @property Carbon|null $joined_at
      */
     protected $fillable = [
         'organization_id',
@@ -53,9 +54,9 @@ class OrganizationMember extends Pivot
      */
     public function hasCapability(string $capability): bool
     {
-        /** @var \App\Enums\OrganizationRole $role */
+        /** @var OrganizationRole $role */
         $role = $this->getAttribute('member_role');
-        
+
         if ($role === OrganizationRole::Owner) {
             return true;
         }
@@ -119,9 +120,9 @@ class OrganizationMember extends Pivot
             ],
         ];
 
-        /** @var \App\Enums\OrganizationRole $role */
+        /** @var OrganizationRole $role */
         $role = $this->getAttribute('member_role');
-        
+
         return $roleBaselines[$role->value][$capability] ?? false;
     }
 }

@@ -2,12 +2,20 @@
 
 namespace App\Models;
 
+use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property-read \App\Models\Organization $organization
+ * @property-read \App\Models\Category $category
+ * @property-read \App\Models\User $creator
+ * @property-read \App\Models\User $updater
+ */
 class Event extends Model
 {
-    /** @use HasFactory<\Database\Factories\EventFactory> */
+    /** @use HasFactory<EventFactory> */
     use HasFactory, \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $fillable = [
@@ -75,8 +83,16 @@ class Event extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    public function reviews()
+    public function reviews(): HasMany
     {
         return $this->hasMany(EventReview::class);
+    }
+
+    /**
+     * @return HasMany<TicketType, $this>
+     */
+    public function ticketTypes(): HasMany
+    {
+        return $this->hasMany(TicketType::class);
     }
 }

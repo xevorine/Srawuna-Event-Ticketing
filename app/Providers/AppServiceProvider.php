@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Database\Schema\Grammars\PostgresGrammar;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Fluent;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Database\Schema\Grammars\PostgresGrammar::macro('typeCitext', function (\Illuminate\Support\Fluent $column) {
+        PostgresGrammar::macro('typeCitext', function (Fluent $column) {
             return 'citext';
         });
 

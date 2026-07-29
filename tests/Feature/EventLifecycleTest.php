@@ -2,8 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Events\CreateEvent;
+use App\Actions\Events\ReviewEvent;
+use App\Actions\Events\SubmitEventForReview;
+use App\Actions\Events\UpdateEvent;
+use App\Enums\EventFormat;
+use App\Enums\EventReviewDecision;
+use App\Enums\EventStatus;
+use App\Enums\OrganizationMemberStatus;
+use App\Enums\OrganizationRole;
+use App\Enums\OrganizationStatus;
+use App\Models\Category;
+use App\Models\Organization;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class EventLifecycleTest extends TestCase
@@ -15,17 +28,17 @@ class EventLifecycleTest extends TestCase
      */
     public function test_event_lifecycle()
     {
-        $user = \App\Models\User::factory()->create();
-        $organization = \App\Models\Organization::factory()->create(['status' => \App\Enums\OrganizationStatus::Approved]);
+        $user = User::factory()->create();
+        $organization = Organization::factory()->create(['status' => OrganizationStatus::Approved]);
         $organization->members()->create([
             'user_id' => $user->id,
-            'member_role' => \App\Enums\OrganizationRole::Owner,
-            'status' => \App\Enums\OrganizationMemberStatus::Active,
+            'member_role' => OrganizationRole::Owner,
+            'status' => OrganizationMemberStatus::Active,
         ]);
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
 
         // 1. Create Event
-        $createAction = new \App\Actions\Events\CreateEvent();
+        $createAction = new CreateEvent;
         $event = $createAction->execute($organization, [
             'category_id' => $category->id,
             'title' => 'Test Event',
@@ -34,15 +47,15 @@ class EventLifecycleTest extends TestCase
             'ends_at' => now()->addDays(2)->addHours(4),
         ], $user->id);
 
-        $this->assertEquals(\App\Enums\EventStatus::Draft->value, $event->status);
+        $this->assertEquals(EventStatus::Draft->value, $event->status);
         $this->assertEquals($user->id, $event->created_by);
 
         // 2. Update Event with required fields for publish
-        $updateAction = new \App\Actions\Events\UpdateEvent();
+        $updateAction = new UpdateEvent;
         $event = $updateAction->execute($event, [
             'summary' => 'This is a summary',
             'description' => 'This is a description',
-            'format' => \App\Enums\EventFormat::Offline->value,
+            'format' => EventFormat::Offline->value,
             'timezone' => 'Asia/Jakarta',
             'starts_at' => now()->addDays(2),
             'ends_at' => now()->addDays(2)->addHours(4),
@@ -54,23 +67,23 @@ class EventLifecycleTest extends TestCase
         ], $user->id);
 
         // 3. Submit for Review
-        $submitAction = new \App\Actions\Events\SubmitEventForReview();
+        $submitAction = new SubmitEventForReview;
         $event = $submitAction->execute($event, $user->id);
 
-        $this->assertEquals(\App\Enums\EventStatus::PendingReview->value, $event->status);
+        $this->assertEquals(EventStatus::PendingReview->value, $event->status);
 
         // 4. Review Event (Admin)
-        $admin = \App\Models\User::factory()->create();
-        $adminRole = \App\Models\Role::firstOrCreate(['name' => 'admin']);
+        $admin = User::factory()->create();
+        $adminRole = Role::firstOrCreate(['name' => 'admin']);
         $admin->roles()->attach($adminRole);
 
-        $reviewAction = new \App\Actions\Events\ReviewEvent();
-        $event = $reviewAction->execute($event, \App\Enums\EventReviewDecision::Approved, 'Looks good', $admin->id);
+        $reviewAction = new ReviewEvent;
+        $event = $reviewAction->execute($event, EventReviewDecision::Approved, 'Looks good', $admin->id);
 
-        $this->assertEquals(\App\Enums\EventStatus::Published->value, $event->status);
+        $this->assertEquals(EventStatus::Published->value, $event->status);
         $this->assertDatabaseHas('event_reviews', [
             'event_id' => $event->id,
-            'decision' => \App\Enums\EventReviewDecision::Approved->value,
+            'decision' => EventReviewDecision::Approved->value,
         ]);
     }
 }

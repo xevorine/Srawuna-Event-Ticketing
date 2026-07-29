@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-
-use App\Actions\Events\CreateEvent;
-use App\Actions\Events\SubmitEventForReview;
-use App\Actions\Events\ReviewEvent;
-use App\Actions\Events\UpdateEvent;
 use App\Actions\Events\CancelEvent;
+use App\Actions\Events\CreateEvent;
+use App\Actions\Events\ReviewEvent;
+use App\Actions\Events\SubmitEventForReview;
+use App\Actions\Events\UpdateEvent;
 use App\Enums\EventReviewDecision;
+use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Organization;
+use Illuminate\Http\Request;
+
 class EventController extends Controller
 {
     public function store(Request $request, CreateEvent $action)
@@ -28,10 +28,10 @@ class EventController extends Controller
         ]);
 
         $organization = Organization::findOrFail($validated['organization_id']);
-        
+
         // For simulation, we assume user ID 1 is the actor
         return response()->json([
-            'data' => $action->execute($organization, $validated, 1)
+            'data' => $action->execute($organization, $validated, 1),
         ], 201);
     }
 
@@ -39,15 +39,16 @@ class EventController extends Controller
     {
         // Add basic update logic
         $validated = $request->all();
+
         return response()->json([
-            'data' => $action->execute($event, $validated, 1)
+            'data' => $action->execute($event, $validated, 1),
         ]);
     }
 
     public function submit(Event $event, SubmitEventForReview $action)
     {
         return response()->json([
-            'data' => $action->execute($event, 1)
+            'data' => $action->execute($event, 1),
         ]);
     }
 
@@ -55,24 +56,24 @@ class EventController extends Controller
     {
         $validated = $request->validate([
             'decision' => 'required|in:approved,rejected',
-            'notes' => 'nullable|string'
+            'notes' => 'nullable|string',
         ]);
 
         $decision = EventReviewDecision::tryFrom($validated['decision']);
-        
+
         return response()->json([
-            'data' => $action->execute($event, $decision, $validated['notes'], 1)
+            'data' => $action->execute($event, $decision, $validated['notes'], 1),
         ]);
     }
 
     public function cancel(Request $request, Event $event, CancelEvent $action)
     {
         $validated = $request->validate([
-            'reason' => 'required|string'
+            'reason' => 'required|string',
         ]);
 
         return response()->json([
-            'data' => $action->execute($event, $validated['reason'], 1)
+            'data' => $action->execute($event, $validated['reason'], 1),
         ]);
     }
 }

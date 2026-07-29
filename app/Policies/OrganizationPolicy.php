@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\OrganizationMemberStatus;
 use App\Models\Organization;
+use App\Models\OrganizationMember;
 use App\Models\User;
 
 class OrganizationPolicy
@@ -47,7 +48,7 @@ class OrganizationPolicy
             return true;
         }
 
-        /** @var \App\Models\OrganizationMember|null $member */
+        /** @var OrganizationMember|null $member */
         $member = $organization->members()
             ->where('user_id', $user->id)
             ->where('status', OrganizationMemberStatus::Active)

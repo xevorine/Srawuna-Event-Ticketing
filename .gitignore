@@ -10,6 +10,7 @@
 /.idea
 /.nova
 /.phpunit.cache
+/.walkthroughs
 /.vscode
 /.zed
 /auth.json

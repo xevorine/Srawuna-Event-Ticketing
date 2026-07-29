@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\EventReviewFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class EventReview extends Model
 {
-    /** @use HasFactory<\Database\Factories\EventReviewFactory> */
+    /** @use HasFactory<EventReviewFactory> */
     use HasFactory;
 
     const UPDATED_AT = null;

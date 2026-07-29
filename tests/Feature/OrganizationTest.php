@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Organization;
 use App\Models\PlatformSetting;
+use App\Models\Role;
+use App\Models\User;
+use App\Policies\OrganizationPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -60,10 +63,10 @@ class OrganizationTest extends TestCase
 
     public function test_admin_can_verify_organization()
     {
-        $admin = \App\Models\User::factory()->create();
-        $role = \App\Models\Role::firstOrCreate(['name' => 'admin']);
+        $admin = User::factory()->create();
+        $role = Role::firstOrCreate(['name' => 'admin']);
         $admin->roles()->attach($role->id);
-        
+
         $org = Organization::create([
             'name' => 'Test Org',
             'slug' => 'test-org',
@@ -71,13 +74,13 @@ class OrganizationTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $policy = new \App\Policies\OrganizationPolicy();
+        $policy = new OrganizationPolicy;
         $this->assertTrue($policy->verify($admin, $org));
     }
 
     public function test_non_admin_cannot_verify_organization()
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $org = Organization::create([
             'name' => 'Test Org',
             'slug' => 'test-org',
@@ -85,10 +88,7 @@ class OrganizationTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $policy = new \App\Policies\OrganizationPolicy();
+        $policy = new OrganizationPolicy;
         $this->assertFalse($policy->verify($user, $org));
     }
 }
-
-
-

@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('name', 160);
             $table->string('slug', 180)->unique();
             $table->string('legal_name', 200)->nullable();
-            
+
             if (DB::connection()->getDriverName() === 'pgsql') {
                 $table->addColumn('citext', 'email');
             } else {

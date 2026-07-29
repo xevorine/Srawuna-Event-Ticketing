@@ -23,7 +23,7 @@ class OrganizationCapabilityTest extends TestCase
             'email' => 'test@test.com',
             'status' => 'approved',
         ]);
-        
+
         $member = new OrganizationMember([
             'organization_id' => $org->id,
             'user_id' => $user->id,
@@ -53,11 +53,10 @@ class OrganizationCapabilityTest extends TestCase
             'permissions' => [
                 'event.create' => false,
                 'refund.request' => true,
-            ]
+            ],
         ]);
 
         $this->assertFalse($member->hasCapability('event.create'));
         $this->assertTrue($member->hasCapability('refund.request'));
     }
 }
-

@@ -26,8 +26,8 @@ class ReviewEvent
                 'snapshot' => $event->toArray(),
             ]);
 
-            $status = $decision === EventReviewDecision::Approved 
-                ? EventStatus::Published->value 
+            $status = $decision === EventReviewDecision::Approved
+                ? EventStatus::Published->value
                 : EventStatus::Draft->value;
 
             $updates = [
