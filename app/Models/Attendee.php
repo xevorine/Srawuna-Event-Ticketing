@@ -43,4 +43,9 @@ class Attendee extends Model
     {
         return $this->belongsTo(TicketType::class);
     }
+
+    public function ticket()
+    {
+        return $this->hasOne(Ticket::class, 'order_item_attendee_id');
+    }
 }

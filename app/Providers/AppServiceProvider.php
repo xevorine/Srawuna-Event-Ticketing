@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Events\OrderPaid;
+use App\Listeners\IssueTicketsOnOrderPaid;
 use App\Models\User;
 use Illuminate\Database\Schema\Grammars\PostgresGrammar;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Fluent;
@@ -29,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Vite::prefetch(concurrency: 3);
+
+        // Domain Events
+        Event::listen(OrderPaid::class, IssueTicketsOnOrderPaid::class);
 
         Gate::define('admin', function (User $user) {
             return $user->isAdmin();

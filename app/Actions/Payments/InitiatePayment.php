@@ -3,6 +3,7 @@
 namespace App\Actions\Payments;
 
 use App\Contracts\PaymentGatewayContract;
+use App\Events\OrderPaid;
 use App\Models\Order;
 use App\Models\PaymentAttempt;
 use Exception;
@@ -43,12 +44,12 @@ class InitiatePayment
 
     private function handleFreeOrder(Order $order): array
     {
-        return DB::transaction(function () use ($order) {
+        $result = DB::transaction(function () use ($order) {
             PaymentAttempt::create([
-                'order_id' => $order->id,
-                'gateway' => 'free',
-                'amount' => 0,
-                'status' => PaymentAttempt::STATUS_SUCCESS,
+                'order_id'       => $order->id,
+                'gateway'        => 'free',
+                'amount'         => 0,
+                'status'         => PaymentAttempt::STATUS_SUCCESS,
                 'payment_method' => 'free',
             ]);
 
@@ -62,8 +63,13 @@ class InitiatePayment
 
             return [
                 'payment_url' => null,
-                'message' => 'Order is free and has been automatically paid.',
+                'message'     => 'Order is free and has been automatically paid.',
             ];
         });
+
+        // Dispatch outside the transaction so it fires after commit
+        OrderPaid::dispatch($order);
+
+        return $result;
     }
 }

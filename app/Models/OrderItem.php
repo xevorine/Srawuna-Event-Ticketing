@@ -38,4 +38,9 @@ class OrderItem extends Model
     {
         return $this->hasMany(Attendee::class);
     }
+
+    public function tickets()
+    {
+        return $this->hasMany(Ticket::class);
+    }
 }
