@@ -50,6 +50,7 @@ dibuat dari `main` setelah dependency pada kolom sebelumnya selesai di-merge.
 | 12 | `feat/transactional-email` | Email payment, tiket, refund, dan reminder | 5, 6, 7 |
 | 13 | `chore/security-observability` | Audit, rate limit, scheduler, repair jobs, retention, logging | 7, 8, 11 |
 | 14 | `feat/promotions` | Promotion, redemption, usage limit, integrasi checkout | Core MVP selesai |
+| 15 | `feat/google-oauth` | Integrasi Laravel Socialite untuk login/register dengan akun Google | 1 |
 
 Migration, model, policy, action, dan feature test untuk satu perilaku backend tetap
 berada pada branch yang sama. Halaman UI-nya dikerjakan pada branch `ui/` terpisah

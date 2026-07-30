@@ -103,4 +103,10 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
 });
 
+// OAuth Routes
+Route::middleware('guest')->group(function () {
+    Route::get('auth/google/redirect', [\App\Http\Controllers\Auth\SocialiteController::class, 'redirect'])->name('google.redirect');
+    Route::get('auth/google/callback', [\App\Http\Controllers\Auth\SocialiteController::class, 'callback'])->name('google.callback');
+});
+
 require __DIR__.'/auth.php';
