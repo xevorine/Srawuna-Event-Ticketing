@@ -55,4 +55,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order:public_id}', [OrderController::class, 'show'])->name('orders.show');
 });
 
+// Admin Routes
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/organizers', [\App\Http\Controllers\Admin\OrganizerController::class, 'index'])->name('organizers.index');
+    Route::get('/events', [\App\Http\Controllers\Admin\EventController::class, 'index'])->name('events.index');
+    Route::get('/categories', [\App\Http\Controllers\Admin\CategoryController::class, 'index'])->name('categories.index');
+    Route::get('/transactions', [\App\Http\Controllers\Admin\TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/refunds', [\App\Http\Controllers\Admin\RefundController::class, 'index'])->name('refunds.index');
+    Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
+    Route::get('/settings', [\App\Http\Controllers\Admin\PlatformSettingController::class, 'index'])->name('settings.index');
+});
+
 require __DIR__.'/auth.php';
