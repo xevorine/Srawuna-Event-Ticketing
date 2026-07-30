@@ -11,8 +11,14 @@ use Inertia\Inertia;
 Route::get('/', [EventCatalogController::class, 'index'])->name('catalog.index');
 Route::get('/e/{event:slug}', [EventCatalogController::class, 'show'])->name('catalog.show');
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
+    if ($request->user()->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+    if ($request->user()->isOrganizer()) {
+        return redirect()->route('organizer.dashboard');
+    }
+    return redirect()->route('tickets.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -21,6 +27,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Organizer Events
     Route::prefix('organizer')->name('organizer.')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\Organizer\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/team', [\App\Http\Controllers\Organizer\TeamController::class, 'index'])->name('team.index');
+        
         Route::get('/events', [\App\Http\Controllers\Organizer\EventController::class, 'index'])->name('events.index');
         Route::get('/events/create', [\App\Http\Controllers\Organizer\EventController::class, 'create'])->name('events.create');
         Route::post('/events', [\App\Http\Controllers\Organizer\EventController::class, 'store'])->name('events.store');
@@ -38,6 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'update'])->name('events.ticket-types.update');
         Route::delete('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'destroy'])->name('events.ticket-types.destroy');
     });
+
 });
 
 Route::middleware('auth')->group(function () {
