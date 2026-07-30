@@ -2,10 +2,10 @@
 
 namespace App\Actions\Orders;
 
+use App\Actions\Payments\InitiatePayment;
 use App\Jobs\ExpireOrder;
 use App\Models\Event;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\TicketType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -16,10 +16,8 @@ class CreateOrder
     /**
      * Create a new order with reserved tickets.
      *
-     * @param User $user
-     * @param Event $event
-     * @param array $tickets Array of ['ticket_type_id' => int, 'quantity' => int, 'attendees' => [['name' => '', 'email' => '']]]
-     * @return Order
+     * @param  array  $tickets  Array of ['ticket_type_id' => int, 'quantity' => int, 'attendees' => [['name' => '', 'email' => '']]]
+     *
      * @throws \Exception
      */
     public function execute(User $user, Event $event, array $tickets): Order
@@ -54,7 +52,7 @@ class CreateOrder
                 }
 
                 // Verify and reserve capacity using the atomic reserve method
-                if (!$ticketType->reserve($quantity)) {
+                if (! $ticketType->reserve($quantity)) {
                     throw new InvalidArgumentException("Not enough capacity available for {$ticketType->name}.");
                 }
 
@@ -105,7 +103,7 @@ class CreateOrder
                 ExpireOrder::dispatch($order->id)->delay($order->expires_at);
             } else {
                 // Automatically mark free orders as paid
-                app(\App\Actions\Payments\InitiatePayment::class)->execute($order);
+                app(InitiatePayment::class)->execute($order);
             }
 
             return $order;

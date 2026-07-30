@@ -15,9 +15,6 @@ class IssueTickets
      * Issue tickets for a paid order.
      *
      * Idempotent: skips attendees that already have a ticket record.
-     *
-     * @param Order $order
-     * @return void
      */
     public function execute(Order $order): void
     {
@@ -37,23 +34,23 @@ class IssueTickets
                 }
 
                 $ticket = DB::transaction(function () use ($order, $item, $attendee, $unitSequence) {
-                    $secret   = Str::random(32);
-                    $hash     = hash('sha256', $secret);
-                    $code     = $this->generateUniqueCode();
+                    $secret = Str::random(32);
+                    $hash = hash('sha256', $secret);
+                    $code = $this->generateUniqueCode();
 
                     $ticket = Ticket::create([
-                        'order_item_id'           => $item->id,
-                        'order_item_attendee_id'  => $attendee->id,
-                        'ticket_type_id'          => $item->ticket_type_id,
-                        'owner_user_id'           => $order->user_id,
-                        'unit_sequence'           => $unitSequence,
-                        'attendee_name'           => $attendee->name,
-                        'attendee_email'          => $attendee->email,
-                        'status'                  => TicketStatus::Active,
-                        'ticket_code'             => $code,
-                        'qr_secret_hash'          => $hash,
-                        'qr_version'              => 1,
-                        'issued_at'               => now(),
+                        'order_item_id' => $item->id,
+                        'order_item_attendee_id' => $attendee->id,
+                        'ticket_type_id' => $item->ticket_type_id,
+                        'owner_user_id' => $order->user_id,
+                        'unit_sequence' => $unitSequence,
+                        'attendee_name' => $attendee->name,
+                        'attendee_email' => $attendee->email,
+                        'status' => TicketStatus::Active,
+                        'ticket_code' => $code,
+                        'qr_secret_hash' => $hash,
+                        'qr_version' => 1,
+                        'issued_at' => now(),
                     ]);
 
                     // Store plaintext secret temporarily on the model (not persisted)
@@ -77,7 +74,7 @@ class IssueTickets
     {
         for ($i = 0; $i < 5; $i++) {
             $code = strtoupper(Str::random(16));
-            if (!Ticket::where('ticket_code', $code)->exists()) {
+            if (! Ticket::where('ticket_code', $code)->exists()) {
                 return $code;
             }
         }

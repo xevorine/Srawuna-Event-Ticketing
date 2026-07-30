@@ -2,18 +2,22 @@
 
 namespace App\Models;
 
+use Database\Factories\PaymentAttemptFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class PaymentAttempt extends Model
 {
-    /** @use HasFactory<\Database\Factories\PaymentAttemptFactory> */
+    /** @use HasFactory<PaymentAttemptFactory> */
     use HasFactory;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_SUCCESS = 'success';
+
     public const STATUS_FAILED = 'failed';
+
     public const STATUS_REFUNDED = 'refunded';
 
     protected $fillable = [

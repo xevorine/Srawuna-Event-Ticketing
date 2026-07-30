@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\Event;
 use App\Models\EventStaff;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class EventStaffPolicy
 {
@@ -19,7 +18,7 @@ class EventStaffPolicy
             ->first()
             ?->pivot;
 
-        if (!$member) {
+        if (! $member) {
             return false;
         }
 

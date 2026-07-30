@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Payments\HandleWebhook;
+use App\Enums\OrganizationMemberStatus;
+use App\Enums\OrganizationRole;
 use App\Enums\RefundSource;
 use App\Enums\RefundStatus;
 use App\Enums\TicketStatus;
+use App\Models\Attendee;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -24,11 +28,17 @@ class RefundTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $owner;
+
     private User $viewer;
+
     private Organization $organization;
+
     private Event $event;
+
     private Order $order;
+
     private PaymentAttempt $payment;
 
     protected function setUp(): void
@@ -45,14 +55,14 @@ class RefundTest extends TestCase
         OrganizationMember::create([
             'organization_id' => $this->organization->id,
             'user_id' => $this->owner->id,
-            'member_role' => \App\Enums\OrganizationRole::Owner,
-            'status' => \App\Enums\OrganizationMemberStatus::Active,
+            'member_role' => OrganizationRole::Owner,
+            'status' => OrganizationMemberStatus::Active,
         ]);
         OrganizationMember::create([
             'organization_id' => $this->organization->id,
             'user_id' => $this->viewer->id,
-            'member_role' => \App\Enums\OrganizationRole::Viewer,
-            'status' => \App\Enums\OrganizationMemberStatus::Active,
+            'member_role' => OrganizationRole::Viewer,
+            'status' => OrganizationMemberStatus::Active,
         ]);
 
         $this->event = Event::factory()->create(['organization_id' => $this->organization->id]);
@@ -74,7 +84,7 @@ class RefundTest extends TestCase
             'subtotal' => 10000,
         ]);
 
-        $attendee = \App\Models\Attendee::factory()->create([
+        $attendee = Attendee::factory()->create([
             'order_id' => $this->order->id,
             'order_item_id' => $orderItem->id,
             'ticket_type_id' => $ticketType->id,
@@ -206,7 +216,7 @@ class RefundTest extends TestCase
         $this->order->update(['status' => Order::STATUS_EXPIRED]);
         $this->payment->update(['status' => PaymentAttempt::STATUS_PENDING]);
 
-        $action = app(\App\Actions\Payments\HandleWebhook::class);
+        $action = app(HandleWebhook::class);
         $action->execute($this->payment->transaction_id, []);
 
         $this->assertDatabaseHas('refunds', [

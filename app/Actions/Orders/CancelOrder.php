@@ -9,9 +9,6 @@ class CancelOrder
 {
     /**
      * Cancel a pending order and release its reserved tickets.
-     *
-     * @param Order $order
-     * @return bool
      */
     public function execute(Order $order): bool
     {
@@ -22,7 +19,7 @@ class CancelOrder
         return DB::transaction(function () use ($order) {
             // Lock the order to prevent concurrent transitions (like payment success while canceling)
             $order = Order::where('id', $order->id)->lockForUpdate()->first();
-            
+
             if ($order->status !== Order::STATUS_PENDING) {
                 return false;
             }

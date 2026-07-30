@@ -18,6 +18,7 @@ class PaymentController extends Controller
 
         try {
             $result = $initiatePayment->execute($order);
+
             return response()->json($result);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -27,15 +28,16 @@ class PaymentController extends Controller
     public function webhook(Request $request, HandleWebhook $handleWebhook)
     {
         // In a real scenario, validate webhook signature here using $request->header(...)
-        
+
         $transactionId = $request->input('transaction_id');
-        
-        if (!$transactionId) {
+
+        if (! $transactionId) {
             return response()->json(['message' => 'Missing transaction_id'], 400);
         }
 
         try {
             $handleWebhook->execute($transactionId, $request->all());
+
             return response()->json(['message' => 'Webhook processed']);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 422);

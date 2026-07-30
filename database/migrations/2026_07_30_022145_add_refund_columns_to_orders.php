@@ -27,7 +27,7 @@ return new class extends Migration
             $table->dropColumn([
                 'ticket_refund_total',
                 'participant_fee_refund_total',
-                'commission_reversal_total'
+                'commission_reversal_total',
             ]);
         });
     }

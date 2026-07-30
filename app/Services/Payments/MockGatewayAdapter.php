@@ -11,7 +11,7 @@ class MockGatewayAdapter implements PaymentGatewayContract
     public function createTransaction(Order $order): array
     {
         // Mock generating an external transaction ID
-        $transactionId = 'mock-' . Str::uuid()->toString();
+        $transactionId = 'mock-'.Str::uuid()->toString();
 
         return [
             'payment_url' => url("/mock-payment/{$transactionId}"),
@@ -36,7 +36,7 @@ class MockGatewayAdapter implements PaymentGatewayContract
     {
         return [
             'status' => 'success',
-            'provider_reference' => 'mock-refund-' . Str::uuid()->toString(),
+            'provider_reference' => 'mock-refund-'.Str::uuid()->toString(),
         ];
     }
 }

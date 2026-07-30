@@ -32,13 +32,13 @@ class PaymentTest extends TestCase
                     'attendees' => [
                         ['name' => 'John Doe', 'email' => 'john@example.com'],
                     ],
-                ]
-            ]
+                ],
+            ],
         ]);
 
         $response->assertStatus(201);
         $order = Order::first();
-        
+
         $this->assertEquals('paid', $order->status);
         $this->assertCount(1, $order->paymentAttempts);
         $this->assertEquals('success', $order->paymentAttempts->first()->status);
@@ -61,7 +61,7 @@ class PaymentTest extends TestCase
         $response = $this->actingAs($user)->postJson("/api/orders/{$order->public_id}/pay");
 
         $response->assertStatus(200)
-                 ->assertJsonStructure(['payment_url']);
+            ->assertJsonStructure(['payment_url']);
 
         $this->assertCount(1, $order->paymentAttempts);
         $this->assertEquals('pending', $order->paymentAttempts->first()->status);
@@ -95,9 +95,9 @@ class PaymentTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->postJson("/api/webhooks/payment", [
+        $response = $this->postJson('/api/webhooks/payment', [
             'transaction_id' => 'tx-123',
-            'status' => 'settlement'
+            'status' => 'settlement',
         ]);
 
         $response->assertStatus(200);

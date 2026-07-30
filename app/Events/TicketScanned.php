@@ -13,25 +13,23 @@ class TicketScanned implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public CheckinAttempt $attempt)
-    {
-    }
+    public function __construct(public CheckinAttempt $attempt) {}
 
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('event.' . $this->attempt->event_id . '.checkin'),
+            new PrivateChannel('event.'.$this->attempt->event_id.'.checkin'),
         ];
     }
 
     public function broadcastWith(): array
     {
         return [
-            'attempt_id'   => $this->attempt->id,
-            'ticket_code'  => $this->attempt->ticket_code,
-            'result'       => $this->attempt->result->value,
-            'attendee_name'=> $this->attempt->ticket?->attendee_name,
-            'scanned_at'   => $this->attempt->scanned_at->toIso8601String(),
+            'attempt_id' => $this->attempt->id,
+            'ticket_code' => $this->attempt->ticket_code,
+            'result' => $this->attempt->result->value,
+            'attendee_name' => $this->attempt->ticket?->attendee_name,
+            'scanned_at' => $this->attempt->scanned_at->toIso8601String(),
         ];
     }
 }
