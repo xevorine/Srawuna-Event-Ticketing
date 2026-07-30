@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -42,11 +43,31 @@ const formTickets = props.cart.map(item => {
 });
 
 const form = useForm({
-    tickets: formTickets
+    tickets: formTickets,
+    promotion_code: ''
+});
+
+const promoCodeInput = ref('');
+const appliedPromo = ref<{ code: string, discount_type: string, discount_value: number } | null>(null);
+const promoError = ref('');
+const applyingPromo = ref(false);
+
+const subTotalAmount = computed(() => {
+    return props.cart.reduce((sum, item) => sum + (item.quantity * item.ticket_type.price), 0);
+});
+
+const discountAmount = computed(() => {
+    if (!appliedPromo.value) return 0;
+    
+    if (appliedPromo.value.discount_type === 'percentage') {
+        return Math.round(subTotalAmount.value * (appliedPromo.value.discount_value / 100));
+    }
+    
+    return appliedPromo.value.discount_value;
 });
 
 const totalAmount = computed(() => {
-    return props.cart.reduce((sum, item) => sum + (item.quantity * item.ticket_type.price), 0);
+    return Math.max(0, subTotalAmount.value - discountAmount.value);
 });
 
 const totalTickets = computed(() => {
@@ -64,8 +85,42 @@ const submit = () => {
     // We transform the payload before sending
     form.transform((data) => ({
         ...data,
-        tickets: payload
+        tickets: payload,
+        promotion_code: appliedPromo.value ? appliedPromo.value.code : null
     })).post(route('checkout.store', props.event.slug));
+};
+
+const applyPromo = async () => {
+    if (!promoCodeInput.value) return;
+    
+    applyingPromo.value = true;
+    promoError.value = '';
+    
+    try {
+        const response = await axios.post(route('checkout.validate-promo', props.event.slug), {
+            promotion_code: promoCodeInput.value
+        });
+        
+        if (response.data.valid) {
+            appliedPromo.value = response.data.promotion;
+            promoCodeInput.value = '';
+        }
+    } catch (error: any) {
+        if (error.response?.data?.message) {
+            promoError.value = error.response.data.message;
+        } else {
+            promoError.value = 'Gagal memvalidasi kode promo.';
+        }
+        appliedPromo.value = null;
+    } finally {
+        applyingPromo.value = false;
+    }
+};
+
+const removePromo = () => {
+    appliedPromo.value = null;
+    promoCodeInput.value = '';
+    promoError.value = '';
 };
 </script>
 
@@ -165,6 +220,54 @@ const submit = () => {
                                         <span class="text-ink-700">{{ item.quantity }}x {{ item.ticket_type.name }}</span>
                                         <span class="font-medium text-ink-950">
                                             <MoneyDisplay :amount="item.ticket_type.price * item.quantity" />
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Promo Code Section -->
+                                <div class="mb-6 pb-6 border-b border-border">
+                                    <div v-if="appliedPromo" class="bg-teal-50 border border-teal-200 rounded-lg p-3 flex justify-between items-center">
+                                        <div>
+                                            <p class="text-sm font-medium text-teal-800">Kode Promo Diterapkan</p>
+                                            <p class="text-xs text-teal-600 font-bold mt-0.5">{{ appliedPromo.code }}</p>
+                                        </div>
+                                        <button type="button" @click="removePromo" class="text-teal-600 hover:text-teal-800 text-sm font-medium">
+                                            Hapus
+                                        </button>
+                                    </div>
+                                    <div v-else class="flex gap-2">
+                                        <div class="flex-1">
+                                            <TextInput
+                                                v-model="promoCodeInput"
+                                                type="text"
+                                                class="w-full text-sm py-2"
+                                                placeholder="Masukkan kode promo"
+                                                @keyup.enter="applyPromo"
+                                            />
+                                        </div>
+                                        <button 
+                                            type="button"
+                                            @click="applyPromo"
+                                            :disabled="applyingPromo || !promoCodeInput"
+                                            class="px-4 py-2 bg-ink-100 hover:bg-ink-200 text-ink-700 text-sm font-medium rounded-md transition-colors disabled:opacity-50"
+                                        >
+                                            Gunakan
+                                        </button>
+                                    </div>
+                                    <p v-if="promoError" class="mt-2 text-sm text-red-600">{{ promoError }}</p>
+                                </div>
+
+                                <div class="space-y-2 mb-6">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-ink-600">Subtotal</span>
+                                        <span class="font-medium text-ink-950">
+                                            <MoneyDisplay :amount="subTotalAmount" />
+                                        </span>
+                                    </div>
+                                    <div v-if="appliedPromo" class="flex justify-between text-sm text-teal-600">
+                                        <span>Diskon ({{ appliedPromo.code }})</span>
+                                        <span class="font-medium">
+                                            -<MoneyDisplay :amount="discountAmount" />
                                         </span>
                                     </div>
                                 </div>

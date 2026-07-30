@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 Schedule::command('exports:cleanup')->daily();
 Schedule::command('app:send-event-reminders')->hourly();
+Schedule::command('app:repair-missed-tickets')->daily();
+Schedule::command('app:purge-check-in-attempts')->daily();

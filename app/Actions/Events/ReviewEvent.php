@@ -5,6 +5,7 @@ namespace App\Actions\Events;
 use App\Enums\EventReviewDecision;
 use App\Enums\EventStatus;
 use App\Models\Event;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -40,6 +41,12 @@ class ReviewEvent
             }
 
             $event->update($updates);
+
+            AuditLogger::log(
+                $decision === EventReviewDecision::Approved ? 'event.published' : 'event.rejected',
+                $event,
+                $notes
+            );
 
             return $event;
         });

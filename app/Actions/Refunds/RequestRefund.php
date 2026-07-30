@@ -9,6 +9,7 @@ use App\Models\PaymentAttempt;
 use App\Models\Refund;
 use App\Models\User;
 use App\Notifications\RefundRequestedNotification;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
@@ -56,6 +57,8 @@ class RequestRefund
 
             $requester->notify(new RefundRequestedNotification($refund, 'organizer'));
             $order->user->notify(new RefundRequestedNotification($refund, 'buyer'));
+
+            AuditLogger::log('refund.requested', $refund, $reason);
 
             return $refund;
         });

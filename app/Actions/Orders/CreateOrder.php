@@ -21,7 +21,7 @@ class CreateOrder
      *
      * @throws \Exception
      */
-    public function execute(User $user, Event $event, array $tickets): Order
+    public function execute(User $user, Event $event, array $tickets, ?string $promotionCode = null): Order
     {
         if ($event->status !== 'published') {
             throw new InvalidArgumentException('Event is not published.');
@@ -70,6 +70,50 @@ class CreateOrder
                 ];
             }
 
+            $promotionId = null;
+            $discountAmount = 0;
+
+            if ($promotionCode) {
+                $promotion = $event->promotions()
+                    ->where('code', $promotionCode)
+                    ->where('is_active', true)
+                    ->where(function ($query) {
+                        $query->whereNull('start_date')
+                            ->orWhere('start_date', '<=', now());
+                    })
+                    ->where(function ($query) {
+                        $query->whereNull('end_date')
+                            ->orWhere('end_date', '>=', now());
+                    })
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($promotion) {
+                    if ($promotion->usage_limit === null || $promotion->times_used < $promotion->usage_limit) {
+                        $promotionId = $promotion->id;
+                        
+                        if ($promotion->discount_type === 'percentage') {
+                            $discountAmount = (int) round($totalAmount * ($promotion->discount_value / 100));
+                        } else {
+                            $discountAmount = $promotion->discount_value;
+                        }
+                        
+                        // Cap discount at total amount
+                        if ($discountAmount > $totalAmount) {
+                            $discountAmount = $totalAmount;
+                        }
+                        
+                        $totalAmount -= $discountAmount;
+                        
+                        $promotion->increment('times_used');
+                    } else {
+                        throw new InvalidArgumentException('Kode promo sudah mencapai batas penggunaan.');
+                    }
+                } else {
+                    throw new InvalidArgumentException('Kode promo tidak valid atau sudah kadaluarsa.');
+                }
+            }
+
             // Create Order
             $order = Order::create([
                 'user_id' => $user->id,
@@ -78,6 +122,8 @@ class CreateOrder
                 'total_amount' => $totalAmount,
                 'currency' => $currency,
                 'expires_at' => now()->addMinutes(config('ticketing.reservation_time', 15)),
+                'promotion_id' => $promotionId,
+                'discount_amount' => $discountAmount,
             ]);
 
             // Create Items & Attendees

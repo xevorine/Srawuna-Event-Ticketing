@@ -64,7 +64,7 @@ class EventController extends Controller
     {
         Gate::authorize('update', $event);
 
-        $event->load('ticketTypes');
+        $event->load(['ticketTypes', 'promotions']);
         $categories = Category::where('is_active', true)->get();
 
         return Inertia::render('Organizer/Events/Edit', [
