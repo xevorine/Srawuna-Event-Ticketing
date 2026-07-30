@@ -10,27 +10,12 @@ import Card from '@/Components/ui/Card.vue';
 
 defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps({
-    event: {
-        type: Object,
-        required: true,
-        default: () => ({})
-    },
-    // tickets would ideally be an array of ticket types the user selected
-    tickets: {
-        type: Array,
-        required: true,
-        default: () => []
-    },
-    subtotal: {
-        type: Number,
-        default: 0
-    },
-    fee: {
-        type: Number,
-        default: 6000
-    }
-});
+import { events as mockEvents, ticketTypes as mockTicketTypes } from '@/data/mock';
+
+const event = mockEvents[0];
+const tickets = [{ id: "tt-001", name: "Regular", qty: 2, price: 150000 }];
+const subtotal = 300000;
+const fee = 6000;
 
 const agreed = ref(false);
 const buyerName = ref('');
@@ -40,10 +25,10 @@ const buyerPhone = ref('');
 // For attendees, we would dynamically generate these based on `tickets` array
 // But for now, we'll keep it simple to match the layout without dummy data
 const attendees = ref(
-    props.tickets.map(() => ({ name: '', email: '' }))
+    tickets.map(() => ({ name: '', email: '' }))
 );
 
-const total = computed(() => props.subtotal + props.fee);
+const total = computed(() => subtotal + fee);
 
 // Validate all required fields
 const isValid = computed(() => {

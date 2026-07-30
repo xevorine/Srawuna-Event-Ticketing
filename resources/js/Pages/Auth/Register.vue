@@ -1,10 +1,10 @@
-<script setup lang="ts">
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+<script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Eye, EyeOff } from 'lucide-vue-next';
+import { ref } from 'vue';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import Input from '@/Components/ui/Input.vue';
+import Button from '@/Components/ui/Button.vue';
 
 const form = useForm({
     name: '',
@@ -13,103 +13,91 @@ const form = useForm({
     password_confirmation: '',
 });
 
+const showPass = ref(false);
+
 const submit = () => {
     form.post(route('register'), {
-        onFinish: () => {
-            form.reset('password', 'password_confirmation');
-        },
+        onFinish: () => form.reset('password', 'password_confirmation'),
     });
 };
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Register" />
+    <AuthLayout>
+        <Head title="Daftar" />
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="name" value="Name" />
+        <h1 class="text-2xl font-semibold text-ink-950 mb-1">Daftar</h1>
+        <p class="text-sm text-ink-700 mb-8">Buat akun Srawuna gratis</p>
+        
+        <form class="space-y-4" @submit.prevent="submit">
+            <Input 
+                id="name" 
+                label="Nama Lengkap" 
+                required 
+                v-model="form.name" 
+                placeholder="Nama sesuai KTP"
+                :error="form.errors.name"
+                autofocus
+            />
 
-                <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.name"
-                    required
-                    autofocus
-                    autocomplete="name"
-                />
-
-                <InputError class="mt-2" :message="form.errors.name" />
+            <Input 
+                id="email" 
+                label="Email" 
+                type="email" 
+                required 
+                v-model="form.email" 
+                placeholder="email@contoh.com"
+                :error="form.errors.email"
+            />
+            
+            <div class="flex flex-col gap-1">
+                <label for="password" class="text-sm font-medium text-ink-950">
+                    Kata Sandi <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input 
+                        id="password" 
+                        :type="showPass ? 'text' : 'password'" 
+                        v-model="form.password"
+                        class="w-full pl-3 pr-10 py-2 text-sm border rounded-lg bg-white focus:outline-2 focus:outline-brand-700"
+                        :class="form.errors.password ? 'border-red-600' : 'border-border'"
+                        placeholder="Minimal 8 karakter" 
+                        required 
+                    />
+                    <button type="button" @click="showPass = !showPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                        <EyeOff v-if="showPass" :size="15" />
+                        <Eye v-else :size="15" />
+                    </button>
+                </div>
+                <p v-if="form.errors.password" class="text-xs text-red-600">{{ form.errors.password }}</p>
             </div>
 
-            <div class="mt-4">
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autocomplete="username"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
+            <!-- Need password confirmation for Laravel Breeze -->
+            <div class="flex flex-col gap-1">
+                <label for="password_confirmation" class="text-sm font-medium text-ink-950">
+                    Konfirmasi Kata Sandi <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input 
+                        id="password_confirmation" 
+                        :type="showPass ? 'text' : 'password'" 
+                        v-model="form.password_confirmation"
+                        class="w-full pl-3 pr-10 py-2 text-sm border rounded-lg bg-white focus:outline-2 focus:outline-brand-700 border-border"
+                        placeholder="Ulangi kata sandi" 
+                        required 
+                    />
+                </div>
+                <p v-if="form.errors.password_confirmation" class="text-xs text-red-600">{{ form.errors.password_confirmation }}</p>
             </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
-
-                <TextInput
-                    id="password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
-                <Link
-                    :href="route('login')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    Already registered?
-                </Link>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Register
-                </PrimaryButton>
-            </div>
+            
+            <Button type="submit" variant="primary" size="lg" class="w-full justify-center" :disabled="form.processing">
+                Buat Akun
+            </Button>
         </form>
-    </GuestLayout>
+        
+        <p class="text-sm text-center text-ink-700 mt-6">
+            Sudah punya akun?
+            <Link :href="route('login')" class="text-brand-700 hover:underline">Masuk</Link>
+        </p>
+    </AuthLayout>
 </template>

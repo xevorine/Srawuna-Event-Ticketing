@@ -5,15 +5,9 @@ import { Search, Filter, MapPin, Calendar, Tag } from 'lucide-vue-next';
 import ParticipantLayout from '@/Layouts/ParticipantLayout.vue';
 import StatusBadge from '@/Components/ui/StatusBadge.vue';
 import MoneyDisplay from '@/Components/ui/MoneyDisplay.vue';
+import { events as mockEvents } from '@/data/mock';
 
 defineOptions({ layout: ParticipantLayout });
-
-const props = defineProps({
-    events: {
-        type: Array,
-        default: () => []
-    }
-});
 
 const categories = ["Semua", "Musik", "Workshop", "Seni & Budaya", "Konferensi", "Olahraga"];
 const cities = ["Semua Kota", "Solo", "Jakarta", "Bandung", "Surabaya"];
@@ -24,7 +18,7 @@ const city = ref('Semua Kota');
 const sort = ref('tanggal');
 
 const filteredEvents = computed(() => {
-    return props.events.filter(e => {
+    return mockEvents.filter(e => {
         if (search.value && !e.title.toLowerCase().includes(search.value.toLowerCase())) return false;
         if (cat.value !== "Semua" && e.category !== cat.value) return false;
         if (city.value !== "Semua Kota" && e.city !== city.value) return false;

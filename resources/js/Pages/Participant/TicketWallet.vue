@@ -9,13 +9,28 @@ import Button from '@/Components/ui/Button.vue';
 
 defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps({
-    tickets: {
-        type: Array,
-        required: true,
-        default: () => []
-    }
-});
+const tickets = [
+  {
+    id: "tkt-001", code: "TKT-ABC1-23XY", event: "Lokananta Music Festival 2026", type: "VIP",
+    holder: "Budi Santoso", date: "15 Agustus 2026", time: "16.00 WIB", venue: "Kompleks Lokananta, Solo",
+    status: "active", isHybrid: false, pdfReady: true, filter: "upcoming",
+  },
+  {
+    id: "tkt-002", code: "TKT-DEF2-45UV", event: "Lokananta Music Festival 2026", type: "Regular",
+    holder: "Sari Dewi", date: "15 Agustus 2026", time: "16.00 WIB", venue: "Kompleks Lokananta, Solo",
+    status: "active", isHybrid: false, pdfReady: true, filter: "upcoming",
+  },
+  {
+    id: "tkt-003", code: "TKT-GHI3-67WX", event: "Workshop Creative Coding Solo", type: "Umum",
+    holder: "Budi Santoso", date: "22 Agustus 2026", time: "09.00 WIB", venue: "Teknopark Solo",
+    status: "active", isHybrid: true, pdfReady: true, filter: "upcoming",
+  },
+  {
+    id: "tkt-004", code: "TKT-JKL4-89YZ", event: "Festival Batik Nusantara 2025", type: "Regular",
+    holder: "Budi Santoso", date: "5 Oktober 2025", time: "10.00 WIB", venue: "Benteng Vastenburg, Solo",
+    status: "checked_in", isHybrid: false, pdfReady: true, filter: "past",
+  }
+];
 
 const filter = ref('upcoming');
 const expanded = ref(null);
@@ -28,7 +43,7 @@ const filters = [
 ];
 
 const filteredTickets = computed(() => {
-    return props.tickets.filter(t => t.filter === filter.value);
+    return tickets.filter(t => t.filter === filter.value);
 });
 
 const toggleExpand = (id) => {

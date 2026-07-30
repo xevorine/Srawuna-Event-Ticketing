@@ -9,13 +9,9 @@ import MoneyDisplay from '@/Components/ui/MoneyDisplay.vue';
 
 defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps({
-    order: {
-        type: Object,
-        required: true,
-        default: () => ({})
-    }
-});
+import { orders as mockOrders } from '@/data/mock';
+
+const order = mockOrders[0];
 
 const showCancel = ref(false);
 

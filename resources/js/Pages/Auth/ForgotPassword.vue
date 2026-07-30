@@ -1,14 +1,14 @@
-<script setup lang="ts">
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+<script setup>
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import Input from '@/Components/ui/Input.vue';
+import Button from '@/Components/ui/Button.vue';
 
-defineProps<{
-    status?: string;
-}>();
+defineProps({
+    status: {
+        type: String,
+    },
+});
 
 const form = useForm({
     email: '',
@@ -20,47 +20,35 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Forgot Password" />
+    <AuthLayout>
+        <Head title="Lupa Kata Sandi" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Forgot your password? No problem. Just let us know your email
-            address and we will email you a password reset link that will allow
-            you to choose a new one.
-        </div>
-
-        <div
-            v-if="status"
-            class="mb-4 text-sm font-medium text-green-600"
-        >
+        <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Email Password Reset Link
-                </PrimaryButton>
-            </div>
+        <h1 class="text-2xl font-semibold text-ink-950 mb-1">Lupa Kata Sandi</h1>
+        <p class="text-sm text-ink-700 mb-8">Masukkan email Anda untuk menerima tautan reset.</p>
+        
+        <form class="space-y-4" @submit.prevent="submit">
+            <Input 
+                id="email" 
+                label="Email" 
+                type="email" 
+                required 
+                v-model="form.email" 
+                placeholder="email@contoh.com"
+                :error="form.errors.email"
+                autofocus
+            />
+            
+            <Button type="submit" variant="primary" size="lg" class="w-full justify-center" :disabled="form.processing">
+                Kirim Tautan Reset
+            </Button>
         </form>
-    </GuestLayout>
+        
+        <p class="text-sm text-center text-ink-700 mt-6">
+            <Link :href="route('login')" class="text-brand-700 hover:underline">&larr; Kembali ke Masuk</Link>
+        </p>
+    </AuthLayout>
 </template>

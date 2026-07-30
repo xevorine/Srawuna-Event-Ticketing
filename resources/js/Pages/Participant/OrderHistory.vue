@@ -8,13 +8,9 @@ import Card from '@/Components/ui/Card.vue';
 
 defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps({
-    orders: {
-        type: Array,
-        required: true,
-        default: () => []
-    }
-});
+import { orders as mockOrders } from '@/data/mock';
+
+const orders = mockOrders;
 </script>
 
 <template>

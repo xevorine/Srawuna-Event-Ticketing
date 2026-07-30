@@ -8,18 +8,10 @@ import Button from '@/Components/ui/Button.vue';
 
 defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps({
-    event: {
-        type: Object,
-        required: true,
-        default: () => ({})
-    },
-    ticketTypes: {
-        type: Array,
-        required: true,
-        default: () => []
-    }
-});
+import { events as mockEvents, ticketTypes as mockTicketTypes } from '@/data/mock';
+
+const event = mockEvents[0];
+const ticketTypes = mockTicketTypes;
 
 const quantities = ref({});
 
