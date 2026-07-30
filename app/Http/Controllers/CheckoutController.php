@@ -14,8 +14,8 @@ class CheckoutController extends Controller
         abort_if($event->status->value !== 'Published', 404);
 
         $tickets = $request->query('tickets', []);
-        
-        if (empty($tickets) || !is_array($tickets)) {
+
+        if (empty($tickets) || ! is_array($tickets)) {
             return redirect()->route('catalog.show', $event->slug);
         }
 
@@ -30,12 +30,12 @@ class CheckoutController extends Controller
         foreach ($ticketTypes as $ticket) {
             $qty = (int) ($tickets[$ticket->id] ?? 0);
             if ($qty > 0) {
-                // Ensure they don't exceed max_per_order here for safety? 
+                // Ensure they don't exceed max_per_order here for safety?
                 // We let CreateOrder action validate it later, but UI will cap it anyway.
                 $cart[] = [
                     'ticket_type_id' => $ticket->id,
                     'quantity' => $qty,
-                    'ticket_type' => $ticket, 
+                    'ticket_type' => $ticket,
                 ];
             }
         }
@@ -64,7 +64,7 @@ class CheckoutController extends Controller
         ]);
 
         foreach ($validated['tickets'] as $ticketData) {
-            if (count($ticketData['attendees']) !== (int)$ticketData['quantity']) {
+            if (count($ticketData['attendees']) !== (int) $ticketData['quantity']) {
                 return back()->withErrors(['tickets' => 'Jumlah data peserta harus sama dengan jumlah tiket yang dibeli.']);
             }
         }

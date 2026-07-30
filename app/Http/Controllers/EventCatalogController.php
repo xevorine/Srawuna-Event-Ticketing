@@ -15,7 +15,7 @@ class EventCatalogController extends Controller
             ->where('status', 'Published');
 
         if ($request->filled('search')) {
-            $events->where('title', 'ilike', '%' . $request->search . '%');
+            $events->where('title', 'ilike', '%'.$request->search.'%');
         }
 
         if ($request->filled('category')) {
@@ -29,7 +29,7 @@ class EventCatalogController extends Controller
         if ($request->filled('format')) {
             $events->where('format', $request->format);
         }
-        
+
         $sortBy = $request->input('sort', 'newest');
         if ($sortBy === 'closest') {
             $events->where('starts_at', '>=', now())->orderBy('starts_at', 'asc');
@@ -51,11 +51,11 @@ class EventCatalogController extends Controller
         }
 
         $event->load([
-            'organization', 
-            'category', 
+            'organization',
+            'category',
             'ticketTypes' => function ($query) {
                 $query->where('is_active', true)->orderBy('sort_order');
-            }
+            },
         ]);
 
         return Inertia::render('Catalog/Show', [

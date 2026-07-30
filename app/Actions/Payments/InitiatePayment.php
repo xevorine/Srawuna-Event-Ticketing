@@ -18,7 +18,7 @@ class InitiatePayment
     public function execute(Order $order): array
     {
         if ($order->status !== Order::STATUS_PENDING) {
-            throw new Exception("Order is not in pending status.");
+            throw new Exception('Order is not in pending status.');
         }
 
         if ($order->total_amount === 0) {
@@ -46,10 +46,10 @@ class InitiatePayment
     {
         $result = DB::transaction(function () use ($order) {
             PaymentAttempt::create([
-                'order_id'       => $order->id,
-                'gateway'        => 'free',
-                'amount'         => 0,
-                'status'         => PaymentAttempt::STATUS_SUCCESS,
+                'order_id' => $order->id,
+                'gateway' => 'free',
+                'amount' => 0,
+                'status' => PaymentAttempt::STATUS_SUCCESS,
                 'payment_method' => 'free',
             ]);
 
@@ -63,7 +63,7 @@ class InitiatePayment
 
             return [
                 'payment_url' => null,
-                'message'     => 'Order is free and has been automatically paid.',
+                'message' => 'Order is free and has been automatically paid.',
             ];
         });
 

@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\OrganizationRole;
 use App\Models\Order;
 use App\Models\Refund;
 use App\Models\User;
@@ -44,7 +43,7 @@ class RefundPolicy
 
         $event = $order->event;
         $member = $event->organization->members()->where('user_id', $user->id)->first();
-        
+
         if ($member) {
             return $member->hasCapability('refund.request');
         }

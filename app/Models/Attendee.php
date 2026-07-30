@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\AttendeeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Attendee extends Model
 {
-    /** @use HasFactory<\Database\Factories\AttendeeFactory> */
+    /** @use HasFactory<AttendeeFactory> */
     use HasFactory;
 
     protected $fillable = [

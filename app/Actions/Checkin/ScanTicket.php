@@ -19,7 +19,7 @@ class ScanTicket
             // Must use lockForUpdate to prevent race conditions during duplicate checks
             $ticket = Ticket::where('ticket_code', $ticketCode)->lockForUpdate()->first();
 
-            if (!$ticket) {
+            if (! $ticket) {
                 return $this->logAttempt(null, $event, $scanner, $ticketCode, CheckinResult::InvalidTicket, $ipAddress, $deviceInfo);
             }
 
@@ -39,7 +39,7 @@ class ScanTicket
             }
 
             // Verify checkin window
-            if (!$event->isCheckinOpen()) {
+            if (! $event->isCheckinOpen()) {
                 return $this->logAttempt($ticket, $event, $scanner, $ticketCode, CheckinResult::WindowClosed, $ipAddress, $deviceInfo);
             }
 
@@ -50,9 +50,9 @@ class ScanTicket
 
             // Success: update ticket and log
             $ticket->update(['status' => TicketStatus::CheckedIn]);
-            
+
             $attempt = $this->logAttempt($ticket, $event, $scanner, $ticketCode, CheckinResult::Success, $ipAddress, $deviceInfo);
-            
+
             return $attempt;
         });
     }
@@ -68,9 +68,9 @@ class ScanTicket
             'ip_address' => $ipAddress,
             'device_info' => $deviceInfo,
         ]);
-        
+
         TicketScanned::dispatch($attempt);
-        
+
         return $attempt;
     }
 }

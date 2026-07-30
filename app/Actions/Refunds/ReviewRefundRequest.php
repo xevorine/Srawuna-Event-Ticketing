@@ -7,8 +7,8 @@ use App\Enums\RefundStatus;
 use App\Models\Refund;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
 
 class ReviewRefundRequest
 {
@@ -21,7 +21,7 @@ class ReviewRefundRequest
         Gate::forUser($admin)->authorize('review', $refund);
 
         if ($refund->source !== RefundSource::Organizer || $refund->status !== RefundStatus::Requested) {
-            throw new InvalidArgumentException("Can only review organizer refund requests that are in requested status.");
+            throw new InvalidArgumentException('Can only review organizer refund requests that are in requested status.');
         }
 
         return DB::transaction(function () use ($refund, $admin, $decision, $rejectReason) {
@@ -37,15 +37,15 @@ class ReviewRefundRequest
                 $this->processFullRefund->execute($refund);
             } elseif ($decision === 'reject') {
                 if (empty($rejectReason)) {
-                    throw new InvalidArgumentException("Reject reason is required when rejecting a refund.");
+                    throw new InvalidArgumentException('Reject reason is required when rejecting a refund.');
                 }
-                
+
                 $refund->update([
                     'status' => RefundStatus::Rejected,
                     'reject_reason' => $rejectReason,
                 ]);
             } else {
-                throw new InvalidArgumentException("Invalid decision. Must be approve or reject.");
+                throw new InvalidArgumentException('Invalid decision. Must be approve or reject.');
             }
 
             return $refund->fresh();

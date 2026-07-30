@@ -22,7 +22,7 @@ class RefundController extends Controller
         // In reality, you'd want robust filtering (by status, source, etc).
         $query = Refund::with(['order.event.organization', 'requestedBy', 'approvedBy']);
 
-        if (!$request->user()->hasRole('admin')) {
+        if (! $request->user()->hasRole('admin')) {
             // Organizer sees refunds for events owned by their organizations
             $organizationIds = $request->user()->organizations()->pluck('organizations.id');
             $query->whereHas('order.event', function ($q) use ($organizationIds) {
@@ -37,6 +37,7 @@ class RefundController extends Controller
     {
         Gate::authorize('view', $refund);
         $refund->load(['order.items', 'order.event', 'requestedBy', 'approvedBy']);
+
         return response()->json($refund);
     }
 
@@ -46,6 +47,7 @@ class RefundController extends Controller
 
         try {
             $refund = $action->execute($order, $request->user(), $request->validated('reason'));
+
             return response()->json($refund, 201);
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -63,6 +65,7 @@ class RefundController extends Controller
                 $request->validated('decision'),
                 $request->validated('reject_reason')
             );
+
             return response()->json($result);
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -75,6 +78,7 @@ class RefundController extends Controller
 
         try {
             $refund = $action->execute($order, $request->user(), $request->validated('reason'));
+
             return response()->json($refund, 201);
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);

@@ -4,13 +4,14 @@ namespace App\Models;
 
 use App\Enums\RefundSource;
 use App\Enums\RefundStatus;
+use Database\Factories\RefundFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Refund extends Model
 {
-    /** @use HasFactory<\Database\Factories\RefundFactory> */
+    /** @use HasFactory<RefundFactory> */
     use HasFactory;
 
     protected $fillable = [

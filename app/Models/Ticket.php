@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Enums\TicketStatus;
+use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Ticket extends Model
 {
-    /** @use HasFactory<\Database\Factories\TicketFactory> */
+    /** @use HasFactory<TicketFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -32,11 +33,11 @@ class Ticket extends Model
     ];
 
     protected $casts = [
-        'status'       => TicketStatus::class,
-        'qr_version'   => 'integer',
+        'status' => TicketStatus::class,
+        'qr_version' => 'integer',
         'unit_sequence' => 'integer',
-        'issued_at'    => 'datetime',
-        'voided_at'    => 'datetime',
+        'issued_at' => 'datetime',
+        'voided_at' => 'datetime',
     ];
 
     protected static function booted(): void

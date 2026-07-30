@@ -2,12 +2,16 @@
 
 namespace App\Actions\Payments;
 
+use App\Actions\Refunds\ProcessFullRefund;
 use App\Contracts\PaymentGatewayContract;
+use App\Enums\RefundSource;
+use App\Enums\RefundStatus;
 use App\Events\OrderPaid;
 use App\Models\Order;
 use App\Models\PaymentAttempt;
-use Illuminate\Support\Facades\DB;
+use App\Models\Refund;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 class HandleWebhook
 {
@@ -20,7 +24,7 @@ class HandleWebhook
         DB::transaction(function () use ($transactionId, $payload) {
             $attempt = PaymentAttempt::where('transaction_id', $transactionId)->lockForUpdate()->first();
 
-            if (!$attempt) {
+            if (! $attempt) {
                 throw new Exception("Payment attempt not found for transaction: {$transactionId}");
             }
 
@@ -41,7 +45,7 @@ class HandleWebhook
                 $order = $attempt->order()->lockForUpdate()->first();
                 if ($order->status === Order::STATUS_PENDING) {
                     $order->update(['status' => Order::STATUS_PAID]);
-                    
+
                     // Finalize inventory
                     foreach ($order->items as $item) {
                         $item->ticketType->decrement('reserved_quantity', $item->quantity);
@@ -53,21 +57,21 @@ class HandleWebhook
                 } elseif ($order->status === Order::STATUS_EXPIRED) {
                     // Late payment after expiry -> system refund
                     $order->update(['paid_at' => now()]); // record without moving counters
-                    
-                    $refund = \App\Models\Refund::create([
+
+                    $refund = Refund::create([
                         'payment_attempt_id' => $attempt->id,
                         'order_id' => $order->id,
-                        'source' => \App\Enums\RefundSource::System,
-                        'status' => \App\Enums\RefundStatus::Approved,
+                        'source' => RefundSource::System,
+                        'status' => RefundStatus::Approved,
                         'reason' => 'late_payment_after_expiry',
-                        'idempotency_key' => 'refund-' . $attempt->id,
+                        'idempotency_key' => 'refund-'.$attempt->id,
                         'amount' => $order->total_amount,
                         'ticket_amount' => $order->total_amount,
                         'participant_fee_amount' => 0,
                         'commission_reversal_amount' => 0,
                     ]);
 
-                    app(\App\Actions\Refunds\ProcessFullRefund::class)->execute($refund);
+                    app(ProcessFullRefund::class)->execute($refund);
                 }
             } elseif ($verification['status'] === 'failed') {
                 $attempt->update([

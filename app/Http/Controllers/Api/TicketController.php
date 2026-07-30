@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class TicketController extends Controller
 {
@@ -23,7 +24,7 @@ class TicketController extends Controller
             ->where('owner_user_id', $request->user()->id)
             ->orderByDesc('issued_at')
             ->get()
-            ->map(fn(Ticket $t) => $this->formatTicket($t));
+            ->map(fn (Ticket $t) => $this->formatTicket($t));
 
         return response()->json(['data' => $tickets]);
     }
@@ -60,21 +61,21 @@ class TicketController extends Controller
         // We cannot recover the original plaintext secret from the hash.
         // So we generate a NEW rotation secret every time this endpoint is called,
         // which also rotates qr_version. This ensures the QR is always valid.
-        $newSecret  = \Illuminate\Support\Str::random(32);
-        $newHash    = hash('sha256', $newSecret);
+        $newSecret = Str::random(32);
+        $newHash = hash('sha256', $newSecret);
 
         $ticket->update([
             'qr_secret_hash' => $newHash,
-            'qr_version'     => $ticket->qr_version + 1,
+            'qr_version' => $ticket->qr_version + 1,
         ]);
 
         return response()->json([
             'data' => [
                 'ticket_code' => $ticket->ticket_code,
-                'public_id'   => $ticket->public_id,
-                'secret'      => $newSecret,
-                'version'     => $ticket->qr_version,
-                'status'      => $ticket->status,
+                'public_id' => $ticket->public_id,
+                'secret' => $newSecret,
+                'version' => $ticket->qr_version,
+                'status' => $ticket->status,
             ],
         ]);
     }
@@ -97,7 +98,7 @@ class TicketController extends Controller
         $file = Storage::disk('local')->get($path);
 
         return response($file, 200, [
-            'Content-Type'        => 'application/pdf',
+            'Content-Type' => 'application/pdf',
             'Content-Disposition' => "inline; filename=\"tiket-{$ticket->ticket_code}.pdf\"",
         ]);
     }
@@ -116,7 +117,7 @@ class TicketController extends Controller
 
         return response()->json([
             'data' => [
-                'online_access_url'          => $event->online_access_url,
+                'online_access_url' => $event->online_access_url,
                 'online_access_instructions' => $event->online_access_instructions,
             ],
         ]);
@@ -127,31 +128,31 @@ class TicketController extends Controller
     private function formatTicket(Ticket $ticket): array
     {
         $orderItem = $ticket->relationLoaded('orderItem') ? $ticket->orderItem : null;
-        $order     = $orderItem?->relationLoaded('order') ? $orderItem->order : null;
-        $event     = $order?->relationLoaded('event') ? $order->event : null;
+        $order = $orderItem?->relationLoaded('order') ? $orderItem->order : null;
+        $event = $order?->relationLoaded('event') ? $order->event : null;
 
         return [
-            'public_id'      => $ticket->public_id,
-            'ticket_code'    => $ticket->ticket_code,
-            'status'         => $ticket->status,
-            'attendee_name'  => $ticket->attendee_name,
+            'public_id' => $ticket->public_id,
+            'ticket_code' => $ticket->ticket_code,
+            'status' => $ticket->status,
+            'attendee_name' => $ticket->attendee_name,
             'attendee_email' => $ticket->attendee_email,
-            'unit_sequence'  => $ticket->unit_sequence,
-            'issued_at'      => $ticket->issued_at?->toIso8601String(),
-            'ticket_type'    => $ticket->ticketType ? [
-                'name'  => $ticket->ticketType->name,
+            'unit_sequence' => $ticket->unit_sequence,
+            'issued_at' => $ticket->issued_at?->toIso8601String(),
+            'ticket_type' => $ticket->ticketType ? [
+                'name' => $ticket->ticketType->name,
                 'price' => $ticket->ticketType->price,
             ] : null,
             'event' => $event ? [
-                'title'     => $event->title,
+                'title' => $event->title,
                 'starts_at' => $event->starts_at?->toIso8601String(),
                 'venue_name' => $event->venue_name,
-                'city'      => $event->city,
-                'format'    => $event->format,
+                'city' => $event->city,
+                'format' => $event->format,
             ] : null,
             'order' => $order ? [
                 'public_id' => $order->public_id,
-                'status'    => $order->status,
+                'status' => $order->status,
             ] : null,
             'pdf_available' => $ticket->pdf_path !== null,
         ];

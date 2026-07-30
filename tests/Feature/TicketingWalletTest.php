@@ -9,12 +9,10 @@ use App\Jobs\GenerateTicketPdf;
 use App\Models\Attendee;
 use App\Models\Event;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Ticket;
 use App\Models\TicketType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event as EventFacade;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -33,38 +31,38 @@ class TicketingWalletTest extends TestCase
         string $format = 'offline',
         int $price = 100000
     ): array {
-        $user      = $user ?? User::factory()->create();
-        $event     = Event::factory()->create([
+        $user = $user ?? User::factory()->create();
+        $event = Event::factory()->create([
             'status' => 'published',
             'format' => $format,
             // Provide online access fields for hybrid
-            'online_access_url'          => $format === 'hybrid' ? 'https://meet.example.com/room' : null,
+            'online_access_url' => $format === 'hybrid' ? 'https://meet.example.com/room' : null,
             'online_access_instructions' => $format === 'hybrid' ? 'Klik link di atas 5 menit sebelum acara.' : null,
         ]);
         $ticketType = TicketType::factory()->create([
-            'event_id'          => $event->id,
-            'price'             => $price,
-            'capacity'          => 10,
-            'sold_quantity'     => 1,
+            'event_id' => $event->id,
+            'price' => $price,
+            'capacity' => 10,
+            'sold_quantity' => 1,
             'reserved_quantity' => 0,
         ]);
         $order = Order::factory()->create([
-            'user_id'      => $user->id,
-            'event_id'     => $event->id,
-            'status'       => Order::STATUS_PAID,
+            'user_id' => $user->id,
+            'event_id' => $event->id,
+            'status' => Order::STATUS_PAID,
             'total_amount' => $price,
         ]);
         $item = $order->items()->create([
             'ticket_type_id' => $ticketType->id,
-            'quantity'       => 1,
-            'unit_price'     => $price,
-            'subtotal'       => $price,
+            'quantity' => 1,
+            'unit_price' => $price,
+            'subtotal' => $price,
         ]);
         $attendee = $item->attendees()->create([
-            'order_id'       => $order->id,
+            'order_id' => $order->id,
             'ticket_type_id' => $ticketType->id,
-            'name'           => 'Budi Santoso',
-            'email'          => 'budi@example.com',
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.com',
         ]);
 
         return compact('user', 'event', 'ticketType', 'order', 'item', 'attendee');
@@ -81,7 +79,7 @@ class TicketingWalletTest extends TestCase
         Queue::fake();
 
         [
-            'order'    => $order,
+            'order' => $order,
             'attendee' => $attendee,
         ] = $this->createPaidOrderWithAttendee();
 
@@ -162,7 +160,7 @@ class TicketingWalletTest extends TestCase
         app(IssueTickets::class)->execute($order);
 
         $otherUser = User::factory()->create();
-        $ticket    = Ticket::first();
+        $ticket = Ticket::first();
 
         $this->actingAs($otherUser)
             ->getJson("/api/tickets/{$ticket->public_id}")
@@ -283,7 +281,7 @@ class TicketingWalletTest extends TestCase
         app(IssueTickets::class)->execute($order);
 
         $otherUser = User::factory()->create();
-        $ticket    = Ticket::first();
+        $ticket = Ticket::first();
 
         $this->actingAs($otherUser)
             ->getJson("/api/tickets/{$ticket->public_id}/online-access")

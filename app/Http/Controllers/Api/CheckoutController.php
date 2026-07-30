@@ -26,8 +26,8 @@ class CheckoutController extends Controller
                 return response()->json([
                     'message' => 'The given data was invalid.',
                     'errors' => [
-                        'tickets' => ['The number of attendees must match the quantity of tickets.']
-                    ]
+                        'tickets' => ['The number of attendees must match the quantity of tickets.'],
+                    ],
                 ], 422);
             }
         }
@@ -43,7 +43,7 @@ class CheckoutController extends Controller
 
             return response()->json([
                 'message' => 'Order created successfully.',
-                'order' => $order
+                'order' => $order,
             ], 201);
         } catch (\InvalidArgumentException $e) {
             return response()->json([

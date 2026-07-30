@@ -4,11 +4,13 @@ namespace App\Actions\Refunds;
 
 use App\Contracts\PaymentGatewayContract;
 use App\Enums\RefundStatus;
+use App\Enums\TicketStatus;
 use App\Models\Order;
+use App\Models\PaymentAttempt;
 use App\Models\Refund;
+use Exception;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use Exception;
 
 class ProcessFullRefund
 {
@@ -34,13 +36,13 @@ class ProcessFullRefund
                 return; // Idempotent
             }
 
-            if (!in_array($refund->status, [RefundStatus::Approved, RefundStatus::Processing])) {
-                throw new InvalidArgumentException("Refund is not in a valid state to be processed.");
+            if (! in_array($refund->status, [RefundStatus::Approved, RefundStatus::Processing])) {
+                throw new InvalidArgumentException('Refund is not in a valid state to be processed.');
             }
 
             // Validasi full amount (invariant)
             if ($refund->amount !== $order->total_amount) {
-                throw new Exception("Refund amount mismatch. Expected full amount.");
+                throw new Exception('Refund amount mismatch. Expected full amount.');
             }
 
             // Panggil provider refund
@@ -69,20 +71,20 @@ class ProcessFullRefund
 
                     // Update related entities based on reason
                     if ($refund->reason === 'duplicate_payment') {
-                        $payment->update(['status' => \App\Models\PaymentAttempt::STATUS_REFUNDED]);
+                        $payment->update(['status' => PaymentAttempt::STATUS_REFUNDED]);
                         // Order dan tiket tidak berubah
                     } else {
                         // Void/refund all tickets
                         foreach ($tickets as $ticket) {
                             $ticket->update([
-                                'status' => \App\Enums\TicketStatus::Refunded,
+                                'status' => TicketStatus::Refunded,
                                 'voided_at' => now(),
                                 'void_reason' => 'full_refund',
                             ]);
                         }
 
                         // Update payment and order status
-                        $payment->update(['status' => \App\Models\PaymentAttempt::STATUS_REFUNDED]);
+                        $payment->update(['status' => PaymentAttempt::STATUS_REFUNDED]);
                         $order->update(['status' => Order::STATUS_REFUNDED]);
                     }
                 } else {
