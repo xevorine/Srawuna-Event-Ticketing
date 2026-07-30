@@ -46,6 +46,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/events/{event:public_id}/ticket-types', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'store'])->name('events.ticket-types.store');
         Route::put('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'update'])->name('events.ticket-types.update');
         Route::delete('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'destroy'])->name('events.ticket-types.destroy');
+
+        // Exports
+        Route::get('/exports', [\App\Http\Controllers\Organizer\ExportController::class, 'index'])->name('exports.index');
+        Route::post('/exports', [\App\Http\Controllers\Organizer\ExportController::class, 'store'])->name('exports.store');
+        Route::get('/exports/{export:public_id}', [\App\Http\Controllers\Organizer\ExportController::class, 'show'])->name('exports.show');
+        Route::get('/exports/{export:public_id}/download', [\App\Http\Controllers\Organizer\ExportController::class, 'download'])->name('exports.download');
     });
 
 });
