@@ -66,7 +66,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 });
 
 // Public webhooks
-Route::post('/webhooks/payment', [PaymentController::class, 'webhook']);
+Route::post('/webhooks/payment', [PaymentController::class, 'webhook'])->middleware('throttle:webhook');
 
 // Ticket Wallet (authenticated)
 Route::middleware(['auth:sanctum'])->prefix('tickets')->group(function () {

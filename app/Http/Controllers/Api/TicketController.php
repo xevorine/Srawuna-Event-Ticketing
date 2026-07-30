@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -68,6 +69,8 @@ class TicketController extends Controller
             'qr_secret_hash' => $newHash,
             'qr_version' => $ticket->qr_version + 1,
         ]);
+
+        AuditLogger::log('ticket.qr_rotated', $ticket);
 
         return response()->json([
             'data' => [

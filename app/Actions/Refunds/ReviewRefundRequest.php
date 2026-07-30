@@ -7,6 +7,7 @@ use App\Enums\RefundStatus;
 use App\Models\Refund;
 use App\Models\User;
 use App\Notifications\RefundReviewedNotification;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
@@ -50,6 +51,13 @@ class ReviewRefundRequest
             }
 
             $refund = $refund->fresh();
+            
+            AuditLogger::log(
+                $decision === 'approve' ? 'refund.approved' : 'refund.rejected',
+                $refund,
+                $decision === 'reject' ? $rejectReason : null
+            );
+
             $refund->order->user->notify(new RefundReviewedNotification($refund));
 
             return $refund;
