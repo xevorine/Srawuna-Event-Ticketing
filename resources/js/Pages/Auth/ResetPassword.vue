@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import PasswordToggleInput from '@/Components/Auth/PasswordToggleInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{
@@ -29,7 +30,12 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Reset Password" />
+        <Head title="Reset Kata Sandi" />
+
+        <div class="mb-6 text-center">
+            <h2 class="text-2xl font-bold text-ink-950">Atur Ulang Kata Sandi</h2>
+            <p class="mt-2 text-sm text-ink-700">Masukkan kata sandi baru untuk akun Anda</p>
+        </div>
 
         <form @submit.prevent="submit">
             <div>
@@ -49,11 +55,10 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Kata Sandi Baru" />
 
-                <TextInput
+                <PasswordToggleInput
                     id="password"
-                    type="password"
                     class="mt-1 block w-full"
                     v-model="form.password"
                     required
@@ -66,12 +71,11 @@ const submit = () => {
             <div class="mt-4">
                 <InputLabel
                     for="password_confirmation"
-                    value="Confirm Password"
+                    value="Konfirmasi Kata Sandi"
                 />
 
-                <TextInput
+                <PasswordToggleInput
                     id="password_confirmation"
-                    type="password"
                     class="mt-1 block w-full"
                     v-model="form.password_confirmation"
                     required
@@ -84,12 +88,13 @@ const submit = () => {
                 />
             </div>
 
-            <div class="mt-4 flex items-center justify-end">
+            <div class="mt-6">
                 <PrimaryButton
+                    class="w-full justify-center py-2.5"
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Reset Password
+                    Simpan Kata Sandi Baru
                 </PrimaryButton>
             </div>
         </form>

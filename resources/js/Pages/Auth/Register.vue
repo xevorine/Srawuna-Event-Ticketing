@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import PasswordToggleInput from '@/Components/Auth/PasswordToggleInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const form = useForm({
@@ -24,11 +25,16 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Register" />
+        <Head title="Buat Akun" />
+
+        <div class="mb-6 text-center">
+            <h2 class="text-2xl font-bold text-ink-950">Buat Akun Baru</h2>
+            <p class="mt-2 text-sm text-ink-700">Bergabung dengan Srawuna sekarang</p>
+        </div>
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="name" value="Name" />
+                <InputLabel for="name" value="Nama Lengkap" />
 
                 <TextInput
                     id="name"
@@ -59,11 +65,10 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Kata Sandi" />
 
-                <TextInput
+                <PasswordToggleInput
                     id="password"
-                    type="password"
                     class="mt-1 block w-full"
                     v-model="form.password"
                     required
@@ -76,12 +81,11 @@ const submit = () => {
             <div class="mt-4">
                 <InputLabel
                     for="password_confirmation"
-                    value="Confirm Password"
+                    value="Konfirmasi Kata Sandi"
                 />
 
-                <TextInput
+                <PasswordToggleInput
                     id="password_confirmation"
-                    type="password"
                     class="mt-1 block w-full"
                     v-model="form.password_confirmation"
                     required
@@ -94,21 +98,24 @@ const submit = () => {
                 />
             </div>
 
-            <div class="mt-4 flex items-center justify-end">
-                <Link
-                    :href="route('login')"
-                    class="rounded-md text-sm text-brand-700 underline hover:text-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:ring-offset-2"
-                >
-                    Already registered?
-                </Link>
-
+            <div class="mt-6 flex flex-col space-y-4">
                 <PrimaryButton
-                    class="ms-4"
+                    class="w-full justify-center py-2.5"
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Register
+                    Buat Akun
                 </PrimaryButton>
+
+                <p class="text-center text-sm text-ink-700">
+                    Sudah punya akun?
+                    <Link
+                        :href="route('login')"
+                        class="font-medium text-brand-700 hover:text-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:ring-offset-2 rounded-md"
+                    >
+                        Masuk
+                    </Link>
+                </p>
             </div>
         </form>
     </GuestLayout>

@@ -35,20 +35,21 @@ dibuat dari `main` setelah dependency pada kolom sebelumnya selesai di-merge.
 |---:|---|---|---|
 | 0 | `chore/laravel-foundation` | Scaffold Laravel, Inertia Vue, PostgreSQL, Redis, Pint, PHPStan, test runner | Blueprint |
 | 1 | `feat/identity-access` | Auth, profil, global role, policy foundation | 0 |
+| 1.5 | `chore/api-foundation` | Laravel Sanctum (Token Auth), Dokumentasi OpenAPI (Scramble), Rate Limiting | 1 |
 | 2 | `feat/organizations` | Organisasi, member role, effective capability, verification, commission override | 1 |
 | 3 | `feat/events-catalog` | Kategori, event lifecycle, venue snapshot, moderation | 2 |
-| 4 | `feat/ticket-inventory` | Ticket type, kapasitas, counter sold/reserved | 3 |
-| 5 | `feat/orders-reservations` | Checkout, order item, attendee, reservation, expire dan cancel pending | 1, 4 |
-| 6 | `feat/payments` | Adapter pembayaran, free order, payment attempt, receipt-first webhook, rekonsiliasi | 5 |
-| 7 | `feat/ticketing-wallet` | Issue ticket, QR, PDF, wallet privat, akses hybrid | 6 |
-| 8 | `feat/refunds` | Request organizer, review admin, full refund, late-payment refund | 6, 7 |
-| 9 | `feat/checkin-realtime` | Event staff, scanner, attempt log, duplicate guard, Reverb monitor | 3, 7 |
-| 10 | `feat/platform-settings` | Pengaturan komisi default dan participant fee platform | 1 |
-| 11 | `feat/sales-dashboard` | Metrik penjualan, komisi, refund, dan kehadiran | 8, 9 |
-| 12 | `feat/report-exports` | Export asynchronous, private file, retention | 11 |
-| 13 | `feat/transactional-email` | Email payment, tiket, refund, dan reminder | 6, 7, 8 |
-| 14 | `chore/security-observability` | Audit, rate limit, scheduler, repair jobs, retention, logging | 8, 9, 12 |
-| 15 | `feat/promotions` | Promotion, redemption, usage limit, integrasi checkout | Core MVP selesai |
+| 4 | `feat/orders-reservations` | Checkout, order item, attendee, reservation, expire dan cancel pending | 3, 4.5 |
+| 4.5 | `feat/ticket-inventory` | Ticket type, kapasitas, counter sold/reserved, Pre-printing | 3 |
+| 5 | `feat/payments` | Adapter pembayaran, free order, payment attempt, receipt-first webhook, rekonsiliasi | 4 |
+| 6 | `feat/ticketing-wallet` | Issue ticket, QR, PDF, wallet privat, akses hybrid | 5 |
+| 7 | `feat/refunds` | Request organizer, review admin, full refund, late-payment refund | 5, 6 |
+| 8 | `feat/checkin-realtime` | Event staff, scanner, attempt log, duplicate guard, Reverb monitor | 6, 7 |
+| 9 | `feat/platform-settings` | Pengaturan komisi default dan participant fee platform | 1 |
+| 10 | `feat/sales-dashboard` | Metrik penjualan, komisi, refund, dan kehadiran | 7, 8 |
+| 11 | `feat/report-exports` | Export asynchronous, private file, retention | 10 |
+| 12 | `feat/transactional-email` | Email payment, tiket, refund, dan reminder | 5, 6, 7 |
+| 13 | `chore/security-observability` | Audit, rate limit, scheduler, repair jobs, retention, logging | 7, 8, 11 |
+| 14 | `feat/promotions` | Promotion, redemption, usage limit, integrasi checkout | Core MVP selesai |
 
 Migration, model, policy, action, dan feature test untuk satu perilaku backend tetap
 berada pada branch yang sama. Halaman UI-nya dikerjakan pada branch `ui/` terpisah
