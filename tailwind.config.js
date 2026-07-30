@@ -13,7 +13,25 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                brand: {
+                    600: '#D9485F',
+                    700: '#B8324A',
+                },
+                teal: {
+                    600: '#0F766E',
+                },
+                ink: {
+                    700: '#404040',
+                    950: '#171717',
+                },
+                canvas: '#F7F7F5',
+                surface: '#FFFFFF',
+                border: '#DADAD7',
+                warning: '#B45309',
+                danger: '#B42318',
             },
         },
     },
