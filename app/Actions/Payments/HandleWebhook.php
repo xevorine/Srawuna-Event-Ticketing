@@ -3,6 +3,7 @@
 namespace App\Actions\Payments;
 
 use App\Contracts\PaymentGatewayContract;
+use App\Events\OrderPaid;
 use App\Models\Order;
 use App\Models\PaymentAttempt;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,8 @@ class HandleWebhook
                         $item->ticketType->increment('sold_quantity', $item->quantity);
                     }
 
-                    // TODO: Dispatch OrderPaid event for ticketing
+                    // Dispatch domain event: triggers ticket issuance after commit
+                        OrderPaid::dispatch($order);
                 }
             } elseif ($verification['status'] === 'failed') {
                 $attempt->update([

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\TicketTypeController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\TicketController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -42,3 +43,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // Public webhooks
 Route::post('/webhooks/payment', [\App\Http\Controllers\Api\PaymentController::class, 'webhook']);
 
+// Ticket Wallet (authenticated)
+Route::middleware(['auth:sanctum'])->prefix('tickets')->group(function () {
+    Route::get('/', [TicketController::class, 'index']);
+    Route::get('/{ticket:public_id}', [TicketController::class, 'show']);
+    Route::get('/{ticket:public_id}/qr', [TicketController::class, 'qr']);
+    Route::get('/{ticket:public_id}/pdf', [TicketController::class, 'pdf']);
+    Route::get('/{ticket:public_id}/online-access', [TicketController::class, 'onlineAccess']);
+});
