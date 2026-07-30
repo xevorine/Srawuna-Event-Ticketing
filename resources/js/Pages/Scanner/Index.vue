@@ -1,189 +1,219 @@
-<script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+<script setup>
 import { ref } from 'vue';
-import { ChevronLeft, Flashlight, Camera, Keyboard, CheckCircle2, XCircle, AlertTriangle, AlertCircle } from 'lucide-vue-next';
-import Button from '@/Components/Button.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ArrowLeft, Wifi, WifiOff, Flashlight, RotateCcw, Keyboard, CheckCircle, XCircle, AlertTriangle, Clock, Camera } from 'lucide-vue-next';
 
-// Mock event prop
-const event = {
-    public_id: 'EVT-123',
-    name: 'Tech Conference 2026',
-};
+const result = ref('idle');
+const showInput = ref(false);
+const code = ref('');
+const online = ref(true);
 
-type ScanResultType = 'idle' | 'valid' | 'duplicate' | 'wrong_event' | 'void' | 'outside_window' | 'network_error';
+const RESULT_SCENARIOS = [
+    { key: "idle", label: "Siap scan" },
+    { key: "valid", label: "Valid ✓" },
+    { key: "duplicate", label: "Duplikat" },
+    { key: "wrong_event", label: "Event salah" },
+    { key: "not_found", label: "Tidak ditemukan" },
+    { key: "void", label: "Void" },
+    { key: "refunded", label: "Refunded" },
+    { key: "outside_window_before", label: "Belum dibuka" },
+    { key: "outside_window_after", label: "Sudah tutup" },
+    { key: "network_error", label: "Network error" },
+];
 
-const currentResult = ref<ScanResultType>('idle');
-const showManualInput = ref(false);
-const manualCode = ref('');
-const flashOn = ref(false);
-
-const mockScan = (type: ScanResultType) => {
-    currentResult.value = type;
-    setTimeout(() => {
-        if (currentResult.value !== 'idle') {
-            currentResult.value = 'idle';
-        }
-    }, 5000); // Reset after 5s
-};
-
-const handleManualSubmit = () => {
-    if (manualCode.value) {
-        mockScan('valid');
-        manualCode.value = '';
-        showManualInput.value = false;
-    }
+const handleScan = () => {
+    result.value = 'valid';
+    code.value = '';
+    showInput.value = false;
 };
 </script>
 
 <template>
     <Head title="Scanner" />
 
-    <div class="min-h-screen bg-ink-950 flex flex-col text-surface">
-        <!-- Header -->
-        <header class="flex items-center justify-between p-4 bg-ink-950 border-b border-ink-700">
-            <Link :href="route('organizer.events.operations', event.public_id)" class="text-surface hover:text-brand-600 flex items-center space-x-1">
-                <ChevronLeft class="h-6 w-6" />
-                <span>Kembali</span>
+    <div class="max-w-sm mx-auto bg-white min-h-screen flex flex-col" style="max-width: 390px">
+        <!-- Top bar -->
+        <div class="flex items-center justify-between px-4 py-3 border-b border-border">
+            <Link href="/org/dashboard" class="p-1.5 text-ink-700 hover:text-ink-950">
+                <ArrowLeft :size="18" />
             </Link>
-            <div class="font-medium text-sm text-center flex-1 truncate px-4">
-                {{ event.name }}
+            <div class="text-center">
+                <p class="text-sm font-semibold text-ink-950 leading-tight">Lokananta Festival 2026</p>
+                <p class="text-xs text-ink-700">Pintu Utama</p>
             </div>
-            <div class="flex items-center space-x-2 text-xs">
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                </span>
-                <span>Online</span>
-            </div>
-        </header>
+            <button @click="online = !online" class="flex items-center gap-1 text-xs px-2 py-1 rounded-full transition-colors" :class="online ? 'bg-teal-50 text-teal-700' : 'bg-stone-100 text-stone-500'">
+                <Wifi v-if="online" :size="11" />
+                <WifiOff v-else :size="11" />
+                {{ online ? "Online" : "Offline" }}
+            </button>
+        </div>
 
-        <!-- Main Camera Area -->
-        <main class="flex-1 flex flex-col relative">
-            <div class="flex-1 relative bg-black flex items-center justify-center">
-                <!-- Viewport Placeholder -->
-                <div class="relative w-full max-w-sm aspect-[3/4] border-2 border-dashed border-ink-700 mx-auto overflow-hidden">
-                    <!-- Scanner Guide Line -->
-                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div class="w-3/4 h-3/4 border-2 border-surface/50 rounded-lg relative">
-                            <div class="absolute inset-x-0 top-1/2 h-0.5 bg-brand-600 shadow-[0_0_8px_rgba(217,72,95,0.8)] animate-pulse"></div>
-                        </div>
-                    </div>
-                    <div class="absolute inset-0 flex items-center justify-center text-ink-700 text-sm">
-                        Kamera Scanner (Placeholder)
-                    </div>
+        <!-- Camera viewport -->
+        <div class="relative flex-1 bg-ink-950 flex items-center justify-center" style="min-height: 320px; max-height: 420px">
+            <div class="w-64 h-64 relative">
+                <!-- Corner markers -->
+                <div class="absolute w-6 h-6 top-0 left-0 border-t-2 border-l-2 border-white rounded-sm"></div>
+                <div class="absolute w-6 h-6 top-0 right-0 border-t-2 border-r-2 border-white rounded-sm"></div>
+                <div class="absolute w-6 h-6 bottom-0 left-0 border-b-2 border-l-2 border-white rounded-sm"></div>
+                <div class="absolute w-6 h-6 bottom-0 right-0 border-b-2 border-r-2 border-white rounded-sm"></div>
+                
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <Camera :size="40" class="text-white/30" />
                 </div>
+                
+                <!-- Scan line animation -->
+                <div class="absolute inset-x-0 h-0.5 bg-brand-700 opacity-80" style="top: 40%; animation: scan 2s ease-in-out infinite"></div>
+            </div>
+            <div class="absolute bottom-4 left-0 right-0 text-center">
+                <p class="text-white/60 text-xs">Arahkan kamera ke QR tiket</p>
+            </div>
+        </div>
 
-                <!-- Manual Input Overlay -->
-                <div v-if="showManualInput" class="absolute inset-0 bg-ink-950/90 p-6 flex flex-col items-center justify-center z-10">
-                    <h3 class="text-lg font-medium mb-4">Input Kode Tiket</h3>
-                    <input 
-                        v-model="manualCode"
-                        type="text" 
-                        placeholder="Contoh: TKT-ABC1-23XY"
-                        class="w-full max-w-sm px-4 py-3 bg-surface text-ink-950 rounded-lg border-none focus:ring-2 focus:ring-brand-600 uppercase text-center text-lg font-medium tracking-wider mb-4"
-                    />
-                    <div class="flex space-x-3 w-full max-w-sm">
-                        <Button variant="outline" class="flex-1 text-ink-950 bg-surface" @click="showManualInput = false">Batal</Button>
-                        <Button class="flex-1" @click="handleManualSubmit">Cari</Button>
-                    </div>
+        <!-- Controls -->
+        <div class="flex items-center justify-around px-6 py-4 border-t border-border">
+            <button class="flex flex-col items-center gap-1 p-2 rounded-lg text-ink-700 hover:bg-canvas">
+                <div class="w-9 h-9 bg-canvas rounded-full flex items-center justify-center">
+                    <Flashlight :size="16" />
                 </div>
+                <span class="text-[10px]">Flash</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 p-2 rounded-lg text-ink-700 hover:bg-canvas">
+                <div class="w-9 h-9 bg-canvas rounded-full flex items-center justify-center">
+                    <RotateCcw :size="16" />
+                </div>
+                <span class="text-[10px]">Kamera</span>
+            </button>
+            <button @click="showInput = !showInput" class="flex flex-col items-center gap-1 p-2 rounded-lg text-ink-700 hover:bg-canvas">
+                <div class="w-9 h-9 bg-canvas rounded-full flex items-center justify-center">
+                    <Keyboard :size="16" />
+                </div>
+                <span class="text-[10px]">Input Kode</span>
+            </button>
+        </div>
+
+        <!-- Manual input -->
+        <div v-if="showInput" class="px-4 pb-3 flex gap-2">
+            <input
+                v-model="code"
+                @input="code = code.toUpperCase()"
+                placeholder="TKT-XXXX-XXXX"
+                class="flex-1 px-3 py-2 text-sm border border-border rounded-lg font-mono focus:outline-2 focus:outline-brand-700"
+            />
+            <button
+                @click="handleScan"
+                class="px-4 py-2 bg-brand-700 text-white text-sm rounded-lg font-medium hover:bg-brand-800"
+            >
+                Scan
+            </button>
+        </div>
+
+        <!-- Result -->
+        <div class="px-4 pb-4">
+            <!-- Result Panels -->
+            <div v-if="result === 'idle'" class="flex items-center justify-center py-4 text-sm text-gray-400">
+                Arahkan kamera ke QR tiket
             </div>
 
-            <!-- Controls -->
-            <div class="p-6 pb-2 bg-ink-950 flex justify-center space-x-8">
-                <button @click="flashOn = !flashOn" class="flex flex-col items-center text-xs text-ink-700 hover:text-surface transition">
-                    <div class="h-12 w-12 rounded-full border border-ink-700 flex items-center justify-center mb-1" :class="flashOn ? 'bg-surface text-ink-950' : ''">
-                        <Flashlight class="h-6 w-6" />
-                    </div>
-                    Flash
-                </button>
-                <button class="flex flex-col items-center text-xs text-ink-700 hover:text-surface transition">
-                    <div class="h-12 w-12 rounded-full border border-ink-700 flex items-center justify-center mb-1">
-                        <Camera class="h-6 w-6" />
-                    </div>
-                    Switch
-                </button>
-                <button @click="showManualInput = true" class="flex flex-col items-center text-xs text-ink-700 hover:text-surface transition">
-                    <div class="h-12 w-12 rounded-full border border-ink-700 flex items-center justify-center mb-1">
-                        <Keyboard class="h-6 w-6" />
-                    </div>
-                    Input
-                </button>
-            </div>
-
-            <!-- Test Controls (for Development/Review) -->
-            <div class="p-4 bg-ink-950 flex justify-center flex-wrap gap-2 text-xs">
-                <span class="text-ink-700 w-full text-center mb-1">Simulasi (Dev Only):</span>
-                <button @click="mockScan('valid')" class="px-2 py-1 rounded bg-teal-600 text-surface">Valid</button>
-                <button @click="mockScan('duplicate')" class="px-2 py-1 rounded bg-warning text-surface">Duplicate</button>
-                <button @click="mockScan('wrong_event')" class="px-2 py-1 rounded bg-danger text-surface">Wrong Event</button>
-                <button @click="mockScan('void')" class="px-2 py-1 rounded bg-danger text-surface">Void/Refund</button>
-                <button @click="mockScan('outside_window')" class="px-2 py-1 rounded bg-yellow-600 text-surface">Outside</button>
-            </div>
-
-            <!-- Result Overlay Panel -->
-            <div v-if="currentResult !== 'idle'" class="absolute bottom-0 inset-x-0 bg-surface rounded-t-2xl shadow-2xl z-20 overflow-hidden transform transition-transform duration-300 translate-y-0 text-ink-950">
-                <div class="p-6">
-                    <!-- Valid -->
-                    <div v-if="currentResult === 'valid'" class="flex items-start space-x-4">
-                        <CheckCircle2 class="h-10 w-10 text-teal-600 shrink-0" />
-                        <div>
-                            <h3 class="text-xl font-bold text-teal-600">Check-in Berhasil</h3>
-                            <p class="text-lg font-medium text-ink-950 mt-1">Budi Santoso</p>
-                            <div class="flex items-center space-x-2 mt-2">
-                                <span class="px-2 py-1 bg-canvas rounded text-xs font-medium border border-border">VIP</span>
-                                <span class="text-sm text-ink-700">TKT-ABC1-23XY</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Duplicate -->
-                    <div v-if="currentResult === 'duplicate'" class="flex items-start space-x-4">
-                        <AlertTriangle class="h-10 w-10 text-warning shrink-0" />
-                        <div>
-                            <h3 class="text-xl font-bold text-warning">Tiket Sudah Digunakan</h3>
-                            <p class="text-sm text-ink-700 mt-2">
-                                Tiket ini telah di-scan sebelumnya pada:<br>
-                                <strong class="text-ink-950">Hari ini, 14.30 WIB</strong>
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Wrong Event -->
-                    <div v-if="currentResult === 'wrong_event'" class="flex items-start space-x-4">
-                        <XCircle class="h-10 w-10 text-danger shrink-0" />
-                        <div>
-                            <h3 class="text-xl font-bold text-danger">Event Berbeda</h3>
-                            <p class="text-sm text-ink-700 mt-2">
-                                Tiket ini bukan untuk event <strong class="text-ink-950">{{ event.name }}</strong>.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Void / Refunded -->
-                    <div v-if="currentResult === 'void'" class="flex items-start space-x-4">
-                        <XCircle class="h-10 w-10 text-danger shrink-0" />
-                        <div>
-                            <h3 class="text-xl font-bold text-danger">Tiket Tidak Berlaku</h3>
-                            <p class="text-sm text-ink-700 mt-2">
-                                Status tiket saat ini: <strong class="text-ink-950">Refunded</strong>.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Outside Window -->
-                    <div v-if="currentResult === 'outside_window'" class="flex items-start space-x-4">
-                        <AlertCircle class="h-10 w-10 text-yellow-600 shrink-0" />
-                        <div>
-                            <h3 class="text-xl font-bold text-yellow-600">Check-in Belum Dibuka</h3>
-                            <p class="text-sm text-ink-700 mt-2">
-                                Check-in baru akan dibuka pada pukul <strong class="text-ink-950">18.00 WIB</strong>.
-                            </p>
-                            <Button class="mt-4 w-full" @click="currentResult = 'idle'">Scan Berikutnya</Button>
-                        </div>
-                    </div>
+            <div v-else-if="result === 'valid'" class="flex items-start gap-3 p-4 bg-teal-50 rounded-lg">
+                <CheckCircle :size="20" class="text-teal-700 shrink-0 mt-0.5" />
+                <div class="flex-1">
+                    <p class="font-semibold text-teal-700">Check-in Valid</p>
+                    <p class="text-sm text-teal-700">Budi Santoso</p>
+                    <p class="text-xs text-teal-600 mt-0.5">Regular &middot; 16.05 WIB</p>
                 </div>
             </div>
-        </main>
+
+            <div v-else-if="result === 'duplicate'" class="flex items-start gap-3 p-4 bg-amber-50 rounded-lg border border-amber-200">
+                <AlertTriangle :size="20" class="text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-amber-800">Tiket Sudah Digunakan</p>
+                    <p class="text-xs text-amber-700 mt-0.5">Check-in pertama: 16.02 WIB</p>
+                </div>
+            </div>
+
+            <div v-else-if="result === 'wrong_event'" class="flex items-start gap-3 p-4 bg-red-50 rounded-lg border border-red-200">
+                <XCircle :size="20" class="text-red-700 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-red-700">Event Tidak Sesuai</p>
+                    <p class="text-xs text-red-700 mt-0.5">Tiket ini bukan untuk event ini.</p>
+                </div>
+            </div>
+
+            <div v-else-if="result === 'not_found'" class="flex items-start gap-3 p-4 bg-red-50 rounded-lg border border-red-200">
+                <XCircle :size="20" class="text-red-700 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-red-700">Tiket Tidak Ditemukan</p>
+                    <p class="text-xs text-red-700 mt-0.5">QR tidak valid atau tidak terdaftar.</p>
+                </div>
+            </div>
+
+            <div v-else-if="result === 'void'" class="flex items-start gap-3 p-4 bg-stone-100 rounded-lg border border-stone-200">
+                <XCircle :size="20" class="text-stone-500 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-stone-700">Tiket Tidak Valid (Void)</p>
+                    <p class="text-xs text-stone-500 mt-0.5">Tiket ini telah dinonaktifkan.</p>
+                </div>
+            </div>
+
+            <div v-else-if="result === 'refunded'" class="flex items-start gap-3 p-4 bg-stone-100 rounded-lg border border-stone-200">
+                <XCircle :size="20" class="text-stone-500 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-stone-700">Tiket Direfund</p>
+                    <p class="text-xs text-stone-500 mt-0.5">Pesanan ini telah dikembalikan dananya.</p>
+                </div>
+            </div>
+
+            <div v-else-if="result === 'outside_window_before'" class="flex items-start gap-3 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                <Clock :size="20" class="text-yellow-600 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-yellow-800">Check-in Belum Dibuka</p>
+                    <p class="text-xs text-yellow-700 mt-0.5">Check-in dibuka pukul <strong>14.00 WIB</strong></p>
+                    <p class="text-xs text-yellow-600 mt-0.5">Saat ini baru 12.30 WIB</p>
+                </div>
+            </div>
+
+            <div v-else-if="result === 'outside_window_after'" class="flex items-start gap-3 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                <Clock :size="20" class="text-yellow-600 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-yellow-800">Check-in Sudah Ditutup</p>
+                    <p class="text-xs text-yellow-700 mt-0.5">Check-in ditutup pukul <strong>03.00 WIB</strong></p>
+                </div>
+            </div>
+
+            <div v-else-if="result === 'network_error'" class="flex items-start gap-3 p-4 bg-stone-100 rounded-lg border border-stone-300">
+                <WifiOff :size="20" class="text-stone-600 shrink-0 mt-0.5" />
+                <div>
+                    <p class="font-semibold text-stone-700">Tidak ada Koneksi</p>
+                    <p class="text-xs text-stone-500 mt-0.5">Hasil scan tidak dapat dikonfirmasi. Jangan tandai sebagai valid.</p>
+                </div>
+            </div>
+
+            <button v-if="result !== 'idle'" @click="result = 'idle'" class="w-full mt-3 py-2.5 text-sm font-medium text-brand-700 border border-brand-700 rounded-lg hover:bg-brand-50">
+                Scan Berikutnya
+            </button>
+        </div>
+
+        <!-- Demo scenarios -->
+        <div class="px-4 pb-6 border-t border-border pt-3">
+            <p class="text-xs text-gray-400 mb-2">Demo: pilih skenario</p>
+            <div class="flex flex-wrap gap-1.5">
+                <button 
+                    v-for="s in RESULT_SCENARIOS" 
+                    :key="s.key" 
+                    @click="result = s.key"
+                    class="px-2 py-1 text-xs rounded border transition-colors"
+                    :class="result === s.key ? 'bg-brand-700 text-white border-brand-700' : 'border-border text-ink-700 hover:border-brand-700'"
+                >
+                    {{ s.label }}
+                </button>
+            </div>
+        </div>
+
+        <component :is="'style'">
+            @keyframes scan {
+                0%, 100% { top: 20%; opacity: 0.8; }
+                50% { top: 80%; opacity: 0.4; }
+            }
+        </component>
     </div>
 </template>

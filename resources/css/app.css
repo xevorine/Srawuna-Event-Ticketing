@@ -9,3 +9,29 @@
         @apply bg-canvas text-ink-950 font-sans antialiased;
     }
 }
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbar by default, show on hover */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+*:hover::-webkit-scrollbar-thumb {
+  background: #DADAD7;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid #B8324A;
+  outline-offset: 2px;
+}
