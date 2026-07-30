@@ -21,6 +21,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Organizer Events
     Route::prefix('organizer')->name('organizer.')->group(function () {
+        Route::get('/dashboard', function () {
+            return Inertia::render('Organizer/Dashboard');
+        })->name('dashboard');
+
+        Route::get('/team', function () {
+            return Inertia::render('Organizer/Team/Index');
+        })->name('team.index');
+
         Route::get('/events', [\App\Http\Controllers\Organizer\EventController::class, 'index'])->name('events.index');
         Route::get('/events/create', [\App\Http\Controllers\Organizer\EventController::class, 'create'])->name('events.create');
         Route::post('/events', [\App\Http\Controllers\Organizer\EventController::class, 'store'])->name('events.store');

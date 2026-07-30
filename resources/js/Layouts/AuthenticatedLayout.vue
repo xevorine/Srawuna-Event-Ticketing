@@ -22,7 +22,7 @@ const showingNavigationDropdown = ref(false);
                         <div class="flex">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
-                                <Link :href="route('dashboard')">
+                                <Link :href="route('organizer.dashboard')">
                                     <ApplicationLogo
                                         class="block h-9 w-auto fill-current text-brand-700"
                                     />
@@ -34,10 +34,22 @@ const showingNavigationDropdown = ref(false);
                                 class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex"
                             >
                                 <NavLink
-                                    :href="route('dashboard')"
-                                    :active="route().current('dashboard')"
+                                    :href="route('organizer.dashboard')"
+                                    :active="route().current('organizer.dashboard')"
                                 >
                                     Dashboard
+                                </NavLink>
+                                <NavLink
+                                    :href="route('organizer.events.index')"
+                                    :active="route().current('organizer.events.*')"
+                                >
+                                    Events
+                                </NavLink>
+                                <NavLink
+                                    :href="route('organizer.team.index')"
+                                    :active="route().current('organizer.team.*')"
+                                >
+                                    Team
                                 </NavLink>
                             </div>
                         </div>
@@ -141,10 +153,22 @@ const showingNavigationDropdown = ref(false);
                 >
                     <div class="space-y-1 pb-3 pt-2">
                         <ResponsiveNavLink
-                            :href="route('dashboard')"
-                            :active="route().current('dashboard')"
+                            :href="route('organizer.dashboard')"
+                            :active="route().current('organizer.dashboard')"
                         >
                             Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('organizer.events.index')"
+                            :active="route().current('organizer.events.*')"
+                        >
+                            Events
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('organizer.team.index')"
+                            :active="route().current('organizer.team.*')"
+                        >
+                            Team
                         </ResponsiveNavLink>
                     </div>
 
