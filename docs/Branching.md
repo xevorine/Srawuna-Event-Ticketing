@@ -60,7 +60,7 @@ antrean refund dikerjakan pada `ui/admin`.
 
 ## Peta Branch Frontend (UI)
 
-Frontend Srawuna dikerjakan dalam kelompok branch terpisah menggunakan framework **React + Vite + Tailwind CSS v4** (SPA). Proyek frontend ini menggunakan struktur dasar hasil *scaffolding* Figma Make yang berada di direktori `D:\Work\Buatkan website` dan berkomunikasi dengan backend Laravel via REST API (Sanctum).
+Frontend Srawuna dikerjakan dalam kelompok branch terpisah menggunakan framework **Vue 3 + Inertia + Tailwind CSS v4**. Proyek frontend ini mengadopsi struktur komponen dan antarmuka hasil *scaffolding* Figma Make yang berada di direktori `D:\Work\Buatkan website` untuk diaplikasikan ke komponen Vue.
 
 Gunakan prefix `ui/` untuk penamaan branch UI. Branch UI dapat dikerjakan secara paralel atau setelah dependency backend-nya masuk ke `main`.
 ### Urutan Branch UI
@@ -88,9 +88,9 @@ Gunakan prefix `ui/` untuk penamaan branch UI. Branch UI dapat dikerjakan secara
    satu branch UI didefinisikan di `ui/design-system` terlebih dahulu. Branch lain
    mengonsumsi, tidak menduplikasi.
 
-3. **Tidak ada logika bisnis di React component.** Kalkulasi harga, validasi state, dan
-   transformasi data berat diselesaikan di backend melalui API. Komponen React (UI) hanya
-   bertugas untuk *data fetching*, mengelola *state* tampilan, dan merender antarmuka.
+3. **Tidak ada logika bisnis di Vue component.** Kalkulasi harga, validasi state, dan
+   transformasi data berat diselesaikan di backend melalui controller. Komponen Vue (UI) hanya
+   bertugas untuk mengelola *state* tampilan dan merender antarmuka.
 
 4. **State kritis menunggu konfirmasi server.** Inventori, payment, refund, komisi, dan
    check-in tidak menggunakan optimistic UI. Setiap aksi menunggu response HTTP sebelum
