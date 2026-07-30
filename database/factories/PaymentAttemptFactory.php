@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\Order;
+use App\Models\PaymentAttempt;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PaymentAttempt>
+ * @extends Factory<PaymentAttempt>
  */
 class PaymentAttemptFactory extends Factory
 {

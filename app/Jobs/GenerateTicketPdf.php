@@ -17,14 +17,15 @@ class GenerateTicketPdf implements ShouldQueue
     use Queueable;
 
     public int $tries = 3;
+
     public int $timeout = 60;
 
     /**
-     * @param int    $ticketId          Primary key of the Ticket record.
-     * @param string $qrSecretPlaintext Plaintext QR secret (not persisted in DB).
+     * @param  int  $ticketId  Primary key of the Ticket record.
+     * @param  string  $qrSecretPlaintext  Plaintext QR secret (not persisted in DB).
      */
     public function __construct(
-        private int    $ticketId,
+        private int $ticketId,
         private string $qrSecretPlaintext,
     ) {}
 
@@ -35,22 +36,22 @@ class GenerateTicketPdf implements ShouldQueue
             'orderItem.order.event',
         ])->findOrFail($this->ticketId);
 
-        $orderItem  = $ticket->orderItem;
-        $order      = $orderItem->order;
+        $orderItem = $ticket->orderItem;
+        $order = $orderItem->order;
         $ticketType = $ticket->ticketType;
-        $event      = $order->event;
+        $event = $order->event;
 
         // ── QR Code ────────────────────────────────────────────────────────
         // QR payload: public_id + secret. Scanner verifies via sha256 hash.
         $qrPayload = json_encode([
-            'id'     => $ticket->public_id,
+            'id' => $ticket->public_id,
             'secret' => $this->qrSecretPlaintext,
-            'v'      => $ticket->qr_version,
+            'v' => $ticket->qr_version,
         ]);
 
         // endroid/qr-code v6 uses constructor injection
         $builder = new Builder(
-            writer: new SvgWriter(),
+            writer: new SvgWriter,
             data: $qrPayload,
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::High,

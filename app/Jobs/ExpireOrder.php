@@ -27,7 +27,7 @@ class ExpireOrder implements ShouldQueue
             // Lock order row to ensure we don't expire it while it's being paid/cancelled
             $order = Order::where('id', $this->orderId)->lockForUpdate()->first();
 
-            if (!$order || $order->status !== Order::STATUS_PENDING) {
+            if (! $order || $order->status !== Order::STATUS_PENDING) {
                 return; // Only pending orders can be expired
             }
 

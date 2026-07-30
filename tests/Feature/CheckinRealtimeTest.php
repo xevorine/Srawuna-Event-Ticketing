@@ -6,6 +6,7 @@ use App\Enums\CheckinResult;
 use App\Enums\OrganizationRole;
 use App\Enums\TicketStatus;
 use App\Events\TicketScanned;
+use App\Models\Attendee;
 use App\Models\CheckinAttempt;
 use App\Models\Event;
 use App\Models\EventStaff;
@@ -23,10 +24,15 @@ class CheckinRealtimeTest extends TestCase
     use RefreshDatabase;
 
     private User $organizer;
+
     private User $staff;
+
     private Event $event;
+
     private Ticket $ticket;
+
     private Order $order;
+
     private string $secret = 'plaintext-secret-for-testing';
 
     protected function setUp(): void
@@ -35,9 +41,9 @@ class CheckinRealtimeTest extends TestCase
 
         $this->organizer = User::factory()->create();
         $this->staff = User::factory()->create();
-        
+
         $this->organization = Organization::factory()->create();
-        $this->organization->members()->create(['user_id' => $this->organizer->id, 'member_role' => \App\Enums\OrganizationRole::Owner, 'status' => 'active']);
+        $this->organization->members()->create(['user_id' => $this->organizer->id, 'member_role' => OrganizationRole::Owner, 'status' => 'active']);
 
         $this->event = Event::factory()->create([
             'organization_id' => $this->organization->id,
@@ -46,16 +52,16 @@ class CheckinRealtimeTest extends TestCase
         ]);
 
         $ticketType = TicketType::factory()->create(['event_id' => $this->event->id]);
-        
+
         $this->order = Order::factory()->create(['event_id' => $this->event->id, 'status' => 'paid']);
         $orderItem = $this->order->items()->create(['ticket_type_id' => $ticketType->id, 'quantity' => 1, 'unit_price' => 100, 'subtotal' => 100]);
 
-        $attendee = \App\Models\Attendee::factory()->create([
-            'order_id' => $this->order->id, 
+        $attendee = Attendee::factory()->create([
+            'order_id' => $this->order->id,
             'order_item_id' => $orderItem->id,
             'ticket_type_id' => $ticketType->id,
             'name' => 'Test Attendee',
-            'email' => 'test@example.com'
+            'email' => 'test@example.com',
         ]);
         $this->ticket = Ticket::factory()->create([
             'order_item_id' => $orderItem->id,
@@ -72,7 +78,7 @@ class CheckinRealtimeTest extends TestCase
             'assigned_by' => $this->organizer->id,
             'role' => 'scanner',
         ]);
-        
+
         EventFacade::fake([
             TicketScanned::class,
         ]);
@@ -128,7 +134,7 @@ class CheckinRealtimeTest extends TestCase
             'checkin_opens_at' => now()->subHour(),
             'checkin_closes_at' => now()->addHour(),
         ]);
-        
+
         EventStaff::create([
             'event_id' => $otherEvent->id,
             'user_id' => $this->staff->id,

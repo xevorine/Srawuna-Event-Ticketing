@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\TicketStatus;
+use App\Models\EventStaff;
 use App\Models\Order;
 use App\Models\Ticket;
 use App\Models\User;
@@ -35,10 +36,10 @@ class TicketPolicy
         }
 
         $orderItem = $ticket->orderItem()->with('order.event')->first();
-        $order     = $orderItem?->order;
-        $event     = $order?->event;
+        $order = $orderItem?->order;
+        $event = $order?->event;
 
-        if (!$order || !$event) {
+        if (! $order || ! $event) {
             return false;
         }
 
@@ -59,14 +60,14 @@ class TicketPolicy
     public function checkin(User $user, Ticket $ticket): bool
     {
         $orderItem = $ticket->orderItem()->with('order.event')->first();
-        $event     = $orderItem?->order?->event;
+        $event = $orderItem?->order?->event;
 
-        if (!$event) {
+        if (! $event) {
             return false;
         }
 
         // Check if user is event staff
-        $isStaff = \App\Models\EventStaff::where('event_id', $event->id)
+        $isStaff = EventStaff::where('event_id', $event->id)
             ->where('user_id', $user->id)
             ->exists();
 
@@ -80,7 +81,7 @@ class TicketPolicy
             ->first()
             ?->membership;
 
-        if (!$member) {
+        if (! $member) {
             return false;
         }
 

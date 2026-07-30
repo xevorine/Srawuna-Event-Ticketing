@@ -4,9 +4,6 @@ namespace Database\Factories;
 
 use App\Enums\RefundSource;
 use App\Enums\RefundStatus;
-use App\Models\Order;
-use App\Models\PaymentAttempt;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class RefundFactory extends Factory
@@ -53,7 +50,7 @@ class RefundFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => RefundStatus::Succeeded,
-            'provider_reference' => 'ref-' . $this->faker->uuid,
+            'provider_reference' => 'ref-'.$this->faker->uuid,
             'processed_at' => now(),
         ]);
     }

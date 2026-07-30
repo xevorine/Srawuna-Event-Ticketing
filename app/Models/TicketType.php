@@ -70,9 +70,6 @@ class TicketType extends Model
 
     /**
      * Atomically reserve tickets if enough capacity is available.
-     * 
-     * @param int $quantity
-     * @return bool
      */
     public function reserve(int $quantity): bool
     {
@@ -83,9 +80,6 @@ class TicketType extends Model
 
     /**
      * Atomically release reserved tickets.
-     * 
-     * @param int $quantity
-     * @return void
      */
     public function release(int $quantity): void
     {

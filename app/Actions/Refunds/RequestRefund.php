@@ -5,11 +5,12 @@ namespace App\Actions\Refunds;
 use App\Enums\RefundSource;
 use App\Enums\RefundStatus;
 use App\Models\Order;
+use App\Models\PaymentAttempt;
 use App\Models\Refund;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
 
 class RequestRefund
 {
@@ -18,17 +19,17 @@ class RequestRefund
         Gate::forUser($requester)->authorize('requestRefund', [Refund::class, $order]);
 
         if ($order->status !== Order::STATUS_PAID) {
-            throw new InvalidArgumentException("Only paid orders can be refunded.");
+            throw new InvalidArgumentException('Only paid orders can be refunded.');
         }
 
         return DB::transaction(function () use ($order, $requester, $reason) {
             // Lock order
             $order = Order::lockForUpdate()->findOrFail($order->id);
-            $paymentAttempt = $order->paymentAttempts()->where('status', \App\Models\PaymentAttempt::STATUS_SUCCESS)->firstOrFail();
+            $paymentAttempt = $order->paymentAttempts()->where('status', PaymentAttempt::STATUS_SUCCESS)->firstOrFail();
 
             // Check if refund already exists
             if (Refund::where('payment_attempt_id', $paymentAttempt->id)->exists()) {
-                throw new InvalidArgumentException("Refund request already exists for this payment.");
+                throw new InvalidArgumentException('Refund request already exists for this payment.');
             }
 
             // In MVP, we only do full refund.
@@ -42,7 +43,7 @@ class RequestRefund
                 'order_id' => $order->id,
                 'source' => RefundSource::Organizer,
                 'requested_by' => $requester->id,
-                'idempotency_key' => 'refund-' . $paymentAttempt->id,
+                'idempotency_key' => 'refund-'.$paymentAttempt->id,
                 'amount' => $order->total_amount,
                 'ticket_amount' => $ticketAmount,
                 'participant_fee_amount' => $participantFee,

@@ -8,10 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * @property-read \App\Models\Organization $organization
- * @property-read \App\Models\Category $category
- * @property-read \App\Models\User $creator
- * @property-read \App\Models\User $updater
+ * @property-read Organization $organization
+ * @property-read Category $category
+ * @property-read User $creator
+ * @property-read User $updater
  */
 class Event extends Model
 {
@@ -113,7 +113,7 @@ class Event extends Model
 
     public function isCheckinOpen(): bool
     {
-        if (!$this->checkin_opens_at || !$this->checkin_closes_at) {
+        if (! $this->checkin_opens_at || ! $this->checkin_closes_at) {
             return false;
         }
 

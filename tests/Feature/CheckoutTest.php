@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\ExpireOrder;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\TicketType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
-use App\Jobs\ExpireOrder;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase
@@ -39,12 +39,12 @@ class CheckoutTest extends TestCase
                         ['name' => 'John Doe', 'email' => 'john@example.com'],
                         ['name' => 'Jane Doe', 'email' => 'jane@example.com'],
                     ],
-                ]
-            ]
+                ],
+            ],
         ]);
 
         $response->assertStatus(201)
-                 ->assertJsonPath('message', 'Order created successfully.');
+            ->assertJsonPath('message', 'Order created successfully.');
 
         $order = Order::first();
         $this->assertEquals($user->id, $order->user_id);
@@ -85,12 +85,12 @@ class CheckoutTest extends TestCase
                         ['name' => 'John Doe', 'email' => 'john@example.com'],
                         ['name' => 'Jane Doe', 'email' => 'jane@example.com'],
                     ],
-                ]
-            ]
+                ],
+            ],
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonPath('message', "Not enough capacity available for {$ticketType->name}.");
+            ->assertJsonPath('message', "Not enough capacity available for {$ticketType->name}.");
     }
 
     public function test_user_can_view_their_orders()
@@ -99,9 +99,9 @@ class CheckoutTest extends TestCase
         $order = Order::factory()->create(['user_id' => $user->id]);
 
         $response = $this->actingAs($user)->getJson('/api/orders');
-        
+
         $response->assertStatus(200)
-                 ->assertJsonPath('data.0.id', $order->id);
+            ->assertJsonPath('data.0.id', $order->id);
     }
 
     public function test_user_can_cancel_pending_order()
@@ -116,7 +116,7 @@ class CheckoutTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
             'event_id' => $event->id,
-            'status' => 'pending'
+            'status' => 'pending',
         ]);
         $order->items()->create([
             'ticket_type_id' => $ticketType->id,

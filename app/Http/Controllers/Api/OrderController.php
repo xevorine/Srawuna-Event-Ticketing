@@ -40,12 +40,12 @@ class OrderController extends Controller
         if ($cancelOrder->execute($order)) {
             return response()->json([
                 'message' => 'Order cancelled successfully.',
-                'order' => $order->fresh()
+                'order' => $order->fresh(),
             ]);
         }
 
         return response()->json([
-            'message' => 'Order could not be cancelled. It may not be in pending status.'
+            'message' => 'Order could not be cancelled. It may not be in pending status.',
         ], 400);
     }
 }
