@@ -18,6 +18,20 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/e/{event:slug}/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/e/{event:slug}/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    // Organizer Events
+    Route::prefix('organizer')->name('organizer.')->group(function () {
+        Route::get('/events', [\App\Http\Controllers\Organizer\EventController::class, 'index'])->name('events.index');
+        Route::get('/events/create', [\App\Http\Controllers\Organizer\EventController::class, 'create'])->name('events.create');
+        Route::post('/events', [\App\Http\Controllers\Organizer\EventController::class, 'store'])->name('events.store');
+        Route::get('/events/{event:public_id}/edit', [\App\Http\Controllers\Organizer\EventController::class, 'edit'])->name('events.edit');
+        Route::put('/events/{event:public_id}', [\App\Http\Controllers\Organizer\EventController::class, 'update'])->name('events.update');
+        Route::post('/events/{event:public_id}/submit', [\App\Http\Controllers\Organizer\EventController::class, 'submit'])->name('events.submit');
+        
+        Route::post('/events/{event:public_id}/ticket-types', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'store'])->name('events.ticket-types.store');
+        Route::put('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'update'])->name('events.ticket-types.update');
+        Route::delete('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'destroy'])->name('events.ticket-types.destroy');
+    });
 });
 
 Route::middleware('auth')->group(function () {
