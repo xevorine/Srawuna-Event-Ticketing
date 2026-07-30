@@ -28,6 +28,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/events/{event:public_id}', [\App\Http\Controllers\Organizer\EventController::class, 'update'])->name('events.update');
         Route::post('/events/{event:public_id}/submit', [\App\Http\Controllers\Organizer\EventController::class, 'submit'])->name('events.submit');
         
+        Route::get('/events/{event:public_id}/operations', [\App\Http\Controllers\Organizer\EventOperationsController::class, 'show'])->name('events.operations');
+        Route::post('/events/{event:public_id}/orders/{order:public_id}/refund', [\App\Http\Controllers\Organizer\OrderRefundController::class, 'store'])->name('events.orders.refund');
+        
         Route::post('/events/{event:public_id}/ticket-types', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'store'])->name('events.ticket-types.store');
         Route::put('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'update'])->name('events.ticket-types.update');
         Route::delete('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'destroy'])->name('events.ticket-types.destroy');
