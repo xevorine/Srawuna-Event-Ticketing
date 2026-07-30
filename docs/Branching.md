@@ -43,16 +43,71 @@ dibuat dari `main` setelah dependency pada kolom sebelumnya selesai di-merge.
 | 7 | `feat/ticketing-wallet` | Issue ticket, QR, PDF, wallet privat, akses hybrid | 6 |
 | 8 | `feat/refunds` | Request organizer, review admin, full refund, late-payment refund | 6, 7 |
 | 9 | `feat/checkin-realtime` | Event staff, scanner, attempt log, duplicate guard, Reverb monitor | 3, 7 |
-| 10 | `feat/sales-dashboard` | Metrik penjualan, komisi, refund, dan kehadiran | 8, 9 |
-| 11 | `feat/report-exports` | Export asynchronous, private file, retention | 10 |
-| 12 | `feat/transactional-email` | Email payment, tiket, refund, dan reminder | 6, 7, 8 |
-| 13 | `chore/security-observability` | Audit, rate limit, scheduler, repair jobs, retention, logging | 8, 9, 11 |
-| 14 | `feat/promotions` | Promotion, redemption, usage limit, integrasi checkout | Core MVP selesai |
+| 10 | `feat/platform-settings` | Pengaturan komisi default dan participant fee platform | 1 |
+| 11 | `feat/sales-dashboard` | Metrik penjualan, komisi, refund, dan kehadiran | 8, 9 |
+| 12 | `feat/report-exports` | Export asynchronous, private file, retention | 11 |
+| 13 | `feat/transactional-email` | Email payment, tiket, refund, dan reminder | 6, 7, 8 |
+| 14 | `chore/security-observability` | Audit, rate limit, scheduler, repair jobs, retention, logging | 8, 9, 12 |
+| 15 | `feat/promotions` | Promotion, redemption, usage limit, integrasi checkout | Core MVP selesai |
 
-Migration, model, policy, action, UI, dan feature test untuk satu perilaku tetap berada
-pada branch yang sama. Contohnya, tabel `refunds`, `RequestRefund`,
-`ReviewRefundRequest`, halaman antrean refund, dan test workflow dikerjakan pada
-`feat/refunds`.
+Migration, model, policy, action, dan feature test untuk satu perilaku backend tetap
+berada pada branch yang sama. Halaman UI-nya dikerjakan pada branch `ui/` terpisah
+setelah backend selesai di-merge ke `main`. Contohnya, tabel `refunds`, `RequestRefund`,
+`ReviewRefundRequest`, dan test workflow dikerjakan pada `feat/refunds`; halaman
+antrean refund dikerjakan pada `ui/admin`.
+
+## Peta Branch Frontend (UI)
+
+Frontend dikerjakan dalam satu kelompok branch terpisah dari backend menggunakan
+prefix `ui/`. Branch UI dimulai setelah dependency backend-nya masuk ke `main`.
+
+### Urutan Branch UI
+
+| Urutan | Branch | Halaman / Layar | Dependency |
+|---:|---|---|---|
+| UI-0 | `ui/design-system` | Design tokens CSS, komponen dasar (Button, Badge, Input, Modal, DataTable, StatusBadge, MoneyDisplay), App Shell dan role switcher | `chore/laravel-foundation` |
+| UI-1 | `ui/auth` | Login, register, lupa password, verifikasi email, profil, ganti password | `feat/identity-access`, `ui/design-system` |
+| UI-2 | `ui/event-catalog` | Daftar event publik (search, filter kategori/kota/tanggal/format/harga, sort, grid banner), halaman detail event, pilih tiket (stepper, unavailable state) | `feat/events-catalog`, `feat/ticket-inventory`, `ui/design-system` |
+| UI-3 | `ui/checkout-payment` | Halaman checkout (data pemesan, form per attendee, participant fee, ringkasan harga, reservation countdown, persetujuan syarat), payment status (pending, paid, failed, expired, late-payment) | `feat/orders-reservations`, `feat/payments`, `ui/auth` |
+| UI-4 | `ui/ticket-wallet` | Halaman tiket saya (filter upcoming/past/inactive, card per tiket dengan QR/PDF/online-access), halaman riwayat pesanan | `feat/ticketing-wallet`, `feat/refunds`, `ui/checkout-payment` |
+| UI-5 | `ui/organizer-event` | Daftar event organizer (tabel), form buat/edit event multi-step (info dasar, jadwal & venue, ticket type, media & deskripsi, kebijakan, review & publish checklist), manajemen ticket type | `feat/events-catalog`, `feat/ticket-inventory`, `ui/design-system` |
+| UI-6 | `ui/organizer-operations` | Halaman operasi event (tab ringkasan, tiket, pesanan, peserta, check-in monitor, laporan), dialog ajukan full refund | `feat/refunds`, `feat/checkin-realtime`, `ui/organizer-event` |
+| UI-7 | `ui/organizer-dashboard` | Dashboard organizer (KPI row, grafik penjualan, breakdown ticket type, recent orders table, alert event segera), halaman tim (assign/remove staff) | `feat/sales-dashboard`, `ui/organizer-operations` |
+| UI-8 | `ui/scanner` | Halaman scanner (viewport kamera, input kode manual, flash toggle, hasil: valid/duplicate/wrong-event/void/outside-window/network-error), halaman check-in monitor (counter, feed, reconnect) | `feat/checkin-realtime`, `ui/organizer-operations` |
+| UI-9 | `ui/admin` | Overview admin, verifikasi organizer, moderasi event, kategori event (CRUD), transaksi (search & timeline), manajemen refund (tab request organizer & semua refund), pengguna, pengaturan platform (commission, participant fee, formula preview) | `feat/platform-settings`, `feat/refunds`, `ui/design-system` |
+
+### Aturan Branch UI
+
+1. **Satu area, satu branch.** Branch UI dibatasi pada satu area fungsional (peserta,
+   organizer, scanner, atau admin). Jangan mencampur halaman peserta dengan halaman
+   organizer dalam satu branch.
+
+2. **Komponen bersama di `ui/design-system`.** Semua komponen yang dipakai lebih dari
+   satu branch UI didefinisikan di `ui/design-system` terlebih dahulu. Branch lain
+   mengonsumsi, tidak menduplikasi.
+
+3. **Tidak ada logika bisnis di Vue component.** Kalkulasi harga, validasi state, dan
+   transformasi data diselesaikan di Inertia controller atau helper. Vue hanya
+   menampilkan data yang sudah disiapkan server.
+
+4. **State kritis menunggu konfirmasi server.** Inventori, payment, refund, komisi, dan
+   check-in tidak menggunakan optimistic UI. Setiap aksi menunggu response HTTP sebelum
+   memperbarui tampilan.
+
+5. **Format konten konsisten.** Gunakan helper format: uang `Rp150.000`, tanggal
+   `12 Agustus 2026`, waktu `19.30 WIB`. Enum backend tidak ditampilkan mentah;
+   petakan ke label Bahasa Indonesia di layer UI.
+
+6. **Setiap layar memiliki semua state.** Loading skeleton, empty, error, unauthorized,
+   dan success state wajib ada. Toast hanya untuk hasil nonkritis.
+
+7. **Design token tidak boleh di-hardcode.** Warna, radius, dan font hanya boleh
+   diakses melalui token CSS dari `ui/design-system`, bukan nilai literal di class
+   atau style binding.
+
+8. **Responsif di empat viewport.** Verifikasi minimum: 360×800, 390×844, 768×1024,
+   1440×900. Tabel menjadi list terstruktur di layar sempit; filter sekunder pindah
+   ke drawer.
 
 ## Pekerjaan Paralel
 
