@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\Order;
 use App\Models\TicketType;
 use App\Models\User;
+use App\Notifications\OrderPendingNotification;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -101,6 +102,7 @@ class CreateOrder
             // Dispatch job to expire the order if unpaid
             if ($order->total_amount > 0) {
                 ExpireOrder::dispatch($order->id)->delay($order->expires_at);
+                $order->user->notify(new OrderPendingNotification($order));
             } else {
                 // Automatically mark free orders as paid
                 app(InitiatePayment::class)->execute($order);

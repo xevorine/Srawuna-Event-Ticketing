@@ -13,9 +13,7 @@ class OrdersExport implements FromQuery, WithHeadings, WithMapping
 {
     use Exportable;
 
-    public function __construct(public ReportExport $export)
-    {
-    }
+    public function __construct(public ReportExport $export) {}
 
     public function query()
     {

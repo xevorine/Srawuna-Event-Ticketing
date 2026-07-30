@@ -9,8 +9,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Event;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class EventController extends Controller
 {
@@ -18,7 +19,7 @@ class EventController extends Controller
     {
         // TODO: Ensure user has organization and appropriate role
         $organization = $request->user()->organizations()->first();
-        if (!$organization) {
+        if (! $organization) {
             abort(403, 'Anda belum memiliki organisasi.');
         }
 
@@ -43,7 +44,7 @@ class EventController extends Controller
     public function store(Request $request, CreateEvent $createEvent)
     {
         $organization = $request->user()->organizations()->first();
-        if (!$organization) {
+        if (! $organization) {
             abort(403, 'Anda belum memiliki organisasi.');
         }
 
@@ -96,7 +97,7 @@ class EventController extends Controller
 
         try {
             $updateEvent->execute($event, $validated, $request->user()->id);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return back()->withErrors($e->errors());
         }
 
@@ -115,9 +116,10 @@ class EventController extends Controller
 
         try {
             $submitEvent->execute($event, $request->user()->id);
+
             return redirect()->route('organizer.events.index')
                 ->with('success', 'Event berhasil diajukan untuk review.');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return back()->withErrors($e->errors());
         }
     }

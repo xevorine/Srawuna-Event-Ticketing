@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Organization;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Models\Organization;
 
 class OrganizerController extends Controller
 {
     public function index(Request $request)
     {
         return Inertia::render('Admin/Organizers/Index', [
-            'organizers' => Organization::with('members.user')->latest()->paginate(10)
+            'organizers' => Organization::with('members.user')->latest()->paginate(10),
         ]);
     }
 }

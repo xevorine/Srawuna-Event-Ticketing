@@ -21,12 +21,13 @@ class ReportExportTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Organization $organization;
 
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->user = User::factory()->create();
         $this->organization = Organization::factory()->create();
         $this->organization->members()->create([
@@ -41,7 +42,7 @@ class ReportExportTest extends TestCase
         Queue::fake();
 
         $response = $this->actingAs($this->user)
-            ->postJson("/organizer/exports", [
+            ->postJson('/organizer/exports', [
                 'report_type' => ExportType::ORDERS->value,
                 'format' => ExportFormat::CSV->value,
             ]);

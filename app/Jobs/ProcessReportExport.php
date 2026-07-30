@@ -2,13 +2,15 @@
 
 namespace App\Jobs;
 
-use App\Enums\ExportFormat;
 use App\Enums\ExportStatus;
 use App\Enums\ExportType;
+use App\Exports\OrdersExport;
+use App\Exports\TicketsExport;
 use App\Models\ReportExport;
+use App\Notifications\ExportCompletedNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 use Throwable;
 
 class ProcessReportExport implements ShouldQueue
@@ -47,13 +49,13 @@ class ProcessReportExport implements ShouldQueue
 
             // Implement actual generation
             if ($this->export->report_type === ExportType::ORDERS) {
-                $exportClass = new \App\Exports\OrdersExport($this->export);
+                $exportClass = new OrdersExport($this->export);
             } else {
-                $exportClass = new \App\Exports\TicketsExport($this->export);
+                $exportClass = new TicketsExport($this->export);
             }
 
             $rowCount = $exportClass->query()->count();
-            \Maatwebsite\Excel\Facades\Excel::store($exportClass, $filename, 'private');
+            Excel::store($exportClass, $filename, 'private');
 
             $this->export->update([
                 'status' => ExportStatus::COMPLETED,
@@ -63,13 +65,15 @@ class ProcessReportExport implements ShouldQueue
                 'expires_at' => now()->addHours(24),
             ]);
 
+            $this->export->requester->notify(new ExportCompletedNotification($this->export));
+
         } catch (Throwable $e) {
             $this->export->update([
                 'status' => ExportStatus::FAILED,
                 'failure_reason' => $e->getMessage(),
                 'completed_at' => now(),
             ]);
-            
+
             throw $e;
         }
     }

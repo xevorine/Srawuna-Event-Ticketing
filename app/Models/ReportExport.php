@@ -48,7 +48,7 @@ class ReportExport extends Model
     {
         static::creating(function ($model) {
             if (empty($model->public_id)) {
-                $model->public_id = 'exp_' . Str::random(16);
+                $model->public_id = 'exp_'.Str::random(16);
             }
         });
     }

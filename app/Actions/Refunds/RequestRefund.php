@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\PaymentAttempt;
 use App\Models\Refund;
 use App\Models\User;
+use App\Notifications\RefundRequestedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
@@ -38,7 +39,7 @@ class RequestRefund
             $participantFee = 0;
             $commissionReversal = 0; // Simplified for now since we don't have these columns filled
 
-            return Refund::create([
+            $refund = Refund::create([
                 'payment_attempt_id' => $paymentAttempt->id,
                 'order_id' => $order->id,
                 'source' => RefundSource::Organizer,
@@ -52,6 +53,11 @@ class RequestRefund
                 'reason' => $reason,
                 'requested_at' => now(),
             ]);
+
+            $requester->notify(new RefundRequestedNotification($refund, 'organizer'));
+            $order->user->notify(new RefundRequestedNotification($refund, 'buyer'));
+
+            return $refund;
         });
     }
 }

@@ -7,18 +7,18 @@ use App\Models\Event;
 use App\Models\Order;
 use App\Models\Ticket;
 use App\Models\TicketType;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
         $organization = $request->user()->organizations()->first();
-        
-        if (!$organization) {
+
+        if (! $organization) {
             abort(403, 'Anda belum memiliki organisasi.');
         }
 
@@ -38,7 +38,7 @@ class DashboardController extends Controller
                 ],
                 'upcomingEvents' => [],
                 'recentOrders' => [],
-                'salesChart' => []
+                'salesChart' => [],
             ]);
         }
 
@@ -58,15 +58,15 @@ class DashboardController extends Controller
         $ticketRefunds = (int) ($orderStats->ticket_refund ?? 0);
         $feeRefunds = (int) ($orderStats->fee_refund ?? 0);
         $commissionReversal = (int) ($orderStats->commission_reversal ?? 0);
-        
+
         $commissionRate = $organization->effective_commission_rate_bps;
         $platformCommission = (int) (($grossSales * $commissionRate) / 10000);
 
         $customerRefunds = $ticketRefunds + $feeRefunds;
-        
+
         // Organizer Net = Gross - Platform Commission - Customer Refunds + Commission Reversals
         $organizerNet = $grossSales - $platformCommission - $customerRefunds + $commissionReversal;
-        
+
         // Actual platform commission taken from the organizer
         $platformCommissionNet = $platformCommission - $commissionReversal;
 
@@ -77,7 +77,7 @@ class DashboardController extends Controller
                 SUM(capacity - sold_quantity - reserved_quantity) as available
             ')
             ->first();
-            
+
         $ticketsSold = (int) ($ticketTypes->sold ?? 0);
         $ticketsAvailable = (int) ($ticketTypes->available ?? 0);
 
@@ -102,7 +102,7 @@ class DashboardController extends Controller
 
         // --- Sales Chart (Last 30 days) ---
         $thirtyDaysAgo = Carbon::now()->subDays(29)->startOfDay();
-        
+
         $salesByDay = Order::whereIn('event_id', $eventIds)
             ->whereIn('status', ['paid', 'refunded'])
             ->where('updated_at', '>=', $thirtyDaysAgo)
@@ -136,7 +136,7 @@ class DashboardController extends Controller
             'recentOrders' => $recentOrders,
             'salesChart' => collect($salesChart)->map(function ($total, $date) {
                 return ['date' => $date, 'total' => $total];
-            })->values()
+            })->values(),
         ]);
     }
 }

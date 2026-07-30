@@ -14,7 +14,7 @@ class OrderRefundController extends Controller
     public function store(Request $request, Event $event, Order $order, RequestRefund $requestRefund)
     {
         $this->authorize('view', $event);
-        
+
         if ($order->event_id !== $event->id) {
             abort(404);
         }
@@ -25,7 +25,7 @@ class OrderRefundController extends Controller
 
         try {
             $requestRefund->execute($order, $request->user(), $validated['reason']);
-            
+
             return back()->with('success', 'Permintaan refund berhasil diajukan dan sedang diproses.');
         } catch (InvalidArgumentException $e) {
             return back()->withErrors(['error' => $e->getMessage()]);

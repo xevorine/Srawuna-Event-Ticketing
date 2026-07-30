@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Event;
+use App\Models\Order;
+use App\Models\Organization;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -12,11 +16,11 @@ class DashboardController extends Controller
     {
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
-                'total_users' => \App\Models\User::count(),
-                'total_events' => \App\Models\Event::count(),
-                'total_orders' => \App\Models\Order::count(),
-                'total_organizers' => \App\Models\Organization::count(),
-            ]
+                'total_users' => User::count(),
+                'total_events' => Event::count(),
+                'total_orders' => Order::count(),
+                'total_organizers' => Organization::count(),
+            ],
         ]);
     }
 }

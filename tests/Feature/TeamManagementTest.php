@@ -15,11 +15,11 @@ class TeamManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->withoutVite();
-        
+
         $this->organizerRole = Role::firstOrCreate(['name' => 'organizer']);
-        
+
         $this->user = User::factory()->create();
         $this->user->roles()->attach($this->organizerRole);
 

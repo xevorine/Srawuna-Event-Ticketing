@@ -7,7 +7,6 @@ use App\Models\Event;
 use App\Models\TicketType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 class TicketTypeController extends Controller
 {

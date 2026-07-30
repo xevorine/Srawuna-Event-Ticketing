@@ -2,10 +2,11 @@
 
 namespace App\Actions\Exports;
 
+use App\Enums\ExportStatus;
+use App\Jobs\ProcessReportExport;
 use App\Models\Event;
 use App\Models\Organization;
 use App\Models\ReportExport;
-use App\Jobs\ProcessReportExport;
 use Illuminate\Support\Facades\Gate;
 
 class RequestReportExport
@@ -26,7 +27,7 @@ class RequestReportExport
             'report_type' => $reportType,
             'format' => $format,
             'filters' => $filters,
-            'status' => \App\Enums\ExportStatus::PENDING,
+            'status' => ExportStatus::PENDING,
         ]);
 
         ProcessReportExport::dispatch($export);

@@ -6,6 +6,7 @@ use App\Enums\RefundSource;
 use App\Enums\RefundStatus;
 use App\Models\Refund;
 use App\Models\User;
+use App\Notifications\RefundReviewedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
@@ -48,7 +49,10 @@ class ReviewRefundRequest
                 throw new InvalidArgumentException('Invalid decision. Must be approve or reject.');
             }
 
-            return $refund->fresh();
+            $refund = $refund->fresh();
+            $refund->order->user->notify(new RefundReviewedNotification($refund));
+
+            return $refund;
         });
     }
 }

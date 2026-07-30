@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Order;
+use App\Notifications\OrderExpiredNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,8 @@ class ExpireOrder implements ShouldQueue
             foreach ($order->items as $item) {
                 $item->ticketType->release($item->quantity);
             }
+
+            $order->user->notify(new OrderExpiredNotification($order));
         });
     }
 }

@@ -5,13 +5,12 @@ namespace Tests\Feature;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Organization;
-use App\Models\OrganizationMember;
 use App\Models\Role;
 use App\Models\TicketType;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use Carbon\Carbon;
 
 class SalesDashboardTest extends TestCase
 {
@@ -20,11 +19,11 @@ class SalesDashboardTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->withoutVite();
-        
+
         $this->organizerRole = Role::firstOrCreate(['name' => 'organizer']);
-        
+
         $this->user = User::factory()->create();
         $this->user->roles()->attach($this->organizerRole);
 
@@ -35,12 +34,12 @@ class SalesDashboardTest extends TestCase
             'status' => 'active',
             'joined_at' => now(),
         ]);
-        
+
         $this->event = Event::factory()->create([
             'organization_id' => $this->organization->id,
-            'starts_at' => Carbon::now()->addDays(5)
+            'starts_at' => Carbon::now()->addDays(5),
         ]);
-        
+
         $this->ticketType = TicketType::factory()->create([
             'event_id' => $this->event->id,
             'price' => 100000,

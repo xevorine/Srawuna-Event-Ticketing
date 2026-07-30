@@ -12,8 +12,8 @@ class TeamController extends Controller
     public function index(Request $request)
     {
         $organization = $request->user()->organizations()->first();
-        
-        if (!$organization) {
+
+        if (! $organization) {
             abort(403, 'Anda belum memiliki organisasi.');
         }
 
@@ -32,7 +32,7 @@ class TeamController extends Controller
             });
 
         return Inertia::render('Organizer/Team/Index', [
-            'members' => $members
+            'members' => $members,
         ]);
     }
 }

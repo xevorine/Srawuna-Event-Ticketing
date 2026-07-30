@@ -1,23 +1,38 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\OrganizerController;
+use App\Http\Controllers\Admin\PlatformSettingController;
+use App\Http\Controllers\Admin\RefundController;
+use App\Http\Controllers\Admin\TransactionController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\EventCatalogController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\Organizer\DashboardController;
+use App\Http\Controllers\Organizer\EventController;
+use App\Http\Controllers\Organizer\EventOperationsController;
+use App\Http\Controllers\Organizer\ExportController;
+use App\Http\Controllers\Organizer\OrderRefundController;
+use App\Http\Controllers\Organizer\TeamController;
+use App\Http\Controllers\Organizer\TicketTypeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TicketController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [EventCatalogController::class, 'index'])->name('catalog.index');
 Route::get('/e/{event:slug}', [EventCatalogController::class, 'show'])->name('catalog.show');
 
-Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
+Route::get('/dashboard', function (Request $request) {
     if ($request->user()->isAdmin()) {
         return redirect()->route('admin.dashboard');
     }
     if ($request->user()->isOrganizer()) {
         return redirect()->route('organizer.dashboard');
     }
+
     return redirect()->route('tickets.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -27,31 +42,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Organizer Events
     Route::prefix('organizer')->name('organizer.')->group(function () {
-        Route::get('/dashboard', [\App\Http\Controllers\Organizer\DashboardController::class, 'index'])->name('dashboard');
-        Route::get('/team', [\App\Http\Controllers\Organizer\TeamController::class, 'index'])->name('team.index');
-        
-        Route::get('/events', [\App\Http\Controllers\Organizer\EventController::class, 'index'])->name('events.index');
-        Route::get('/events/create', [\App\Http\Controllers\Organizer\EventController::class, 'create'])->name('events.create');
-        Route::post('/events', [\App\Http\Controllers\Organizer\EventController::class, 'store'])->name('events.store');
-        Route::get('/events/{event:public_id}/edit', [\App\Http\Controllers\Organizer\EventController::class, 'edit'])->name('events.edit');
-        Route::put('/events/{event:public_id}', [\App\Http\Controllers\Organizer\EventController::class, 'update'])->name('events.update');
-        Route::post('/events/{event:public_id}/submit', [\App\Http\Controllers\Organizer\EventController::class, 'submit'])->name('events.submit');
-        
-        Route::get('/events/{event:public_id}/operations', [\App\Http\Controllers\Organizer\EventOperationsController::class, 'show'])->name('events.operations');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/team', [TeamController::class, 'index'])->name('team.index');
+
+        Route::get('/events', [EventController::class, 'index'])->name('events.index');
+        Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
+        Route::post('/events', [EventController::class, 'store'])->name('events.store');
+        Route::get('/events/{event:public_id}/edit', [EventController::class, 'edit'])->name('events.edit');
+        Route::put('/events/{event:public_id}', [EventController::class, 'update'])->name('events.update');
+        Route::post('/events/{event:public_id}/submit', [EventController::class, 'submit'])->name('events.submit');
+
+        Route::get('/events/{event:public_id}/operations', [EventOperationsController::class, 'show'])->name('events.operations');
         Route::get('/events/{event:public_id}/scanner', function () {
             return Inertia::render('Scanner/Index');
         })->name('events.scanner');
-        Route::post('/events/{event:public_id}/orders/{order:public_id}/refund', [\App\Http\Controllers\Organizer\OrderRefundController::class, 'store'])->name('events.orders.refund');
-        
-        Route::post('/events/{event:public_id}/ticket-types', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'store'])->name('events.ticket-types.store');
-        Route::put('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'update'])->name('events.ticket-types.update');
-        Route::delete('/events/{event:public_id}/ticket-types/{ticket_type}', [\App\Http\Controllers\Organizer\TicketTypeController::class, 'destroy'])->name('events.ticket-types.destroy');
+        Route::post('/events/{event:public_id}/orders/{order:public_id}/refund', [OrderRefundController::class, 'store'])->name('events.orders.refund');
+
+        Route::post('/events/{event:public_id}/ticket-types', [TicketTypeController::class, 'store'])->name('events.ticket-types.store');
+        Route::put('/events/{event:public_id}/ticket-types/{ticket_type}', [TicketTypeController::class, 'update'])->name('events.ticket-types.update');
+        Route::delete('/events/{event:public_id}/ticket-types/{ticket_type}', [TicketTypeController::class, 'destroy'])->name('events.ticket-types.destroy');
 
         // Exports
-        Route::get('/exports', [\App\Http\Controllers\Organizer\ExportController::class, 'index'])->name('exports.index');
-        Route::post('/exports', [\App\Http\Controllers\Organizer\ExportController::class, 'store'])->name('exports.store');
-        Route::get('/exports/{export:public_id}', [\App\Http\Controllers\Organizer\ExportController::class, 'show'])->name('exports.show');
-        Route::get('/exports/{export:public_id}/download', [\App\Http\Controllers\Organizer\ExportController::class, 'download'])->name('exports.download');
+        Route::get('/exports', [ExportController::class, 'index'])->name('exports.index');
+        Route::post('/exports', [ExportController::class, 'store'])->name('exports.store');
+        Route::get('/exports/{export:public_id}', [ExportController::class, 'show'])->name('exports.show');
+        Route::get('/exports/{export:public_id}/download', [ExportController::class, 'download'])->name('exports.download');
     });
 
 });
@@ -73,14 +88,14 @@ Route::middleware('auth')->group(function () {
 
 // Admin Routes
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/organizers', [\App\Http\Controllers\Admin\OrganizerController::class, 'index'])->name('organizers.index');
-    Route::get('/events', [\App\Http\Controllers\Admin\EventController::class, 'index'])->name('events.index');
-    Route::get('/categories', [\App\Http\Controllers\Admin\CategoryController::class, 'index'])->name('categories.index');
-    Route::get('/transactions', [\App\Http\Controllers\Admin\TransactionController::class, 'index'])->name('transactions.index');
-    Route::get('/refunds', [\App\Http\Controllers\Admin\RefundController::class, 'index'])->name('refunds.index');
-    Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
-    Route::get('/settings', [\App\Http\Controllers\Admin\PlatformSettingController::class, 'index'])->name('settings.index');
+    Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/organizers', [OrganizerController::class, 'index'])->name('organizers.index');
+    Route::get('/events', [App\Http\Controllers\Admin\EventController::class, 'index'])->name('events.index');
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/refunds', [RefundController::class, 'index'])->name('refunds.index');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
 });
 
 require __DIR__.'/auth.php';
