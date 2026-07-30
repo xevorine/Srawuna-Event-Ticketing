@@ -39,6 +39,7 @@ Route::get('/dashboard', function (Request $request) {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/e/{event:slug}/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/e/{event:slug}/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/e/{event:slug}/checkout/validate-promo', [CheckoutController::class, 'validatePromo'])->name('checkout.validate-promo');
 
     // Organizer Events
     Route::prefix('organizer')->name('organizer.')->group(function () {
@@ -61,6 +62,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/events/{event:public_id}/ticket-types', [TicketTypeController::class, 'store'])->name('events.ticket-types.store');
         Route::put('/events/{event:public_id}/ticket-types/{ticket_type}', [TicketTypeController::class, 'update'])->name('events.ticket-types.update');
         Route::delete('/events/{event:public_id}/ticket-types/{ticket_type}', [TicketTypeController::class, 'destroy'])->name('events.ticket-types.destroy');
+
+        Route::post('/events/{event:public_id}/promotions', [App\Http\Controllers\Organizer\PromotionController::class, 'store'])->name('events.promotions.store');
+        Route::put('/events/{event:public_id}/promotions/{promotion}', [App\Http\Controllers\Organizer\PromotionController::class, 'update'])->name('events.promotions.update');
+        Route::delete('/events/{event:public_id}/promotions/{promotion}', [App\Http\Controllers\Organizer\PromotionController::class, 'destroy'])->name('events.promotions.destroy');
 
         // Exports
         Route::get('/exports', [ExportController::class, 'index'])->name('exports.index');

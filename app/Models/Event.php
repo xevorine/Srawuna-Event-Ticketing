@@ -111,6 +111,11 @@ class Event extends Model
         return $this->hasMany(CheckinAttempt::class);
     }
 
+    public function promotions(): HasMany
+    {
+        return $this->hasMany(Promotion::class);
+    }
+
     public function isCheckinOpen(): bool
     {
         if (! $this->checkin_opens_at || ! $this->checkin_closes_at) {

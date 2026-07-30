@@ -61,6 +61,7 @@ class CheckoutController extends Controller
             'tickets.*.attendees' => ['required', 'array'],
             'tickets.*.attendees.*.name' => ['required', 'string', 'max:255'],
             'tickets.*.attendees.*.email' => ['required', 'email', 'max:255'],
+            'promotion_code' => ['nullable', 'string'],
         ]);
 
         foreach ($validated['tickets'] as $ticketData) {
@@ -73,7 +74,8 @@ class CheckoutController extends Controller
             $order = $createOrder->execute(
                 $request->user(),
                 $event,
-                $validated['tickets']
+                $validated['tickets'],
+                $validated['promotion_code'] ?? null
             );
 
             // Redirect to dashboard (or order detail later)
@@ -84,5 +86,42 @@ class CheckoutController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan saat memproses pesanan.']);
         }
+    }
+
+    public function validatePromo(Request $request, Event $event)
+    {
+        $request->validate([
+            'promotion_code' => ['required', 'string'],
+        ]);
+
+        $promotion = $event->promotions()
+            ->where('code', $request->promotion_code)
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('start_date')
+                    ->orWhere('start_date', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('end_date')
+                    ->orWhere('end_date', '>=', now());
+            })
+            ->first();
+
+        if (!$promotion) {
+            return response()->json(['message' => 'Kode promo tidak valid atau sudah kadaluarsa.'], 400);
+        }
+
+        if ($promotion->usage_limit !== null && $promotion->times_used >= $promotion->usage_limit) {
+            return response()->json(['message' => 'Kode promo sudah mencapai batas penggunaan.'], 400);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'promotion' => [
+                'code' => $promotion->code,
+                'discount_type' => $promotion->discount_type,
+                'discount_value' => $promotion->discount_value,
+            ]
+        ]);
     }
 }

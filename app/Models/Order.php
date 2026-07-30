@@ -33,6 +33,8 @@ class Order extends Model
         'ticket_refund_total',
         'participant_fee_refund_total',
         'commission_reversal_total',
+        'promotion_id',
+        'discount_amount',
     ];
 
     protected $casts = [
@@ -40,6 +42,7 @@ class Order extends Model
         'ticket_refund_total' => 'integer',
         'participant_fee_refund_total' => 'integer',
         'commission_reversal_total' => 'integer',
+        'discount_amount' => 'integer',
         'expires_at' => 'datetime',
     ];
 
@@ -80,5 +83,10 @@ class Order extends Model
     public function refunds()
     {
         return $this->hasMany(Refund::class);
+    }
+
+    public function promotion()
+    {
+        return $this->belongsTo(Promotion::class);
     }
 }

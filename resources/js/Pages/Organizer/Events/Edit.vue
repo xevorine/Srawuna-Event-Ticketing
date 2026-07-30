@@ -9,6 +9,7 @@ import TicketTypes from './Partials/TicketTypes.vue';
 import MediaDescription from './Partials/MediaDescription.vue';
 import Policies from './Partials/Policies.vue';
 import ReviewPublish from './Partials/ReviewPublish.vue';
+import Promotions from './Partials/Promotions.vue';
 
 const props = defineProps<{
     event: any;
@@ -22,6 +23,7 @@ const tabs = [
     { id: 'schedule', name: 'Jadwal & Venue' },
     { id: 'tickets', name: 'Ticket Type' },
     { id: 'media', name: 'Media & Deskripsi' },
+    { id: 'promotions', name: 'Promo & Diskon' },
     { id: 'policies', name: 'Kebijakan' },
     { id: 'review', name: 'Review & Publish' },
 ];
@@ -79,6 +81,7 @@ const tabs = [
                         <ScheduleVenue v-if="currentTab === 'schedule'" :event="event" />
                         <TicketTypes v-if="currentTab === 'tickets'" :event="event" />
                         <MediaDescription v-if="currentTab === 'media'" :event="event" />
+                        <Promotions v-if="currentTab === 'promotions'" :event="event" />
                         <Policies v-if="currentTab === 'policies'" :event="event" />
                         <ReviewPublish v-if="currentTab === 'review'" :event="event" />
                     </div>
