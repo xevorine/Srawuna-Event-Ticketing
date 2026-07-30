@@ -27,8 +27,15 @@ class PlatformSetting extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    public static function current(): ?self
+    public static function current(): self
     {
-        return static::find(1);
+        return static::firstOrCreate(
+            ['id' => 1],
+            [
+                'default_commission_rate_bps' => 500,
+                'participant_fee_enabled' => false,
+                'participant_fee_rate_bps' => 0,
+            ]
+        );
     }
 }
