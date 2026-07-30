@@ -2,8 +2,8 @@
 
 ## Metadata
 
-- Versi: 1.2.1
-- Diperbarui: 28 Juli 2026
+- Versi: 1.2.2
+- Diperbarui: 30 Juli 2026
 - Catatan revisi: refund request, wallet status mapping, outside-window scan,
   hybrid wallet, dan order cancellation
 

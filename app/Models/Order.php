@@ -15,6 +15,7 @@ class Order extends Model
     public const STATUS_PAID = 'paid';
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUS_EXPIRED = 'expired';
+    public const STATUS_REFUNDED = 'refunded';
 
     protected $fillable = [
         'public_id',
@@ -24,10 +25,16 @@ class Order extends Model
         'total_amount',
         'currency',
         'expires_at',
+        'ticket_refund_total',
+        'participant_fee_refund_total',
+        'commission_reversal_total',
     ];
 
     protected $casts = [
         'total_amount' => 'integer',
+        'ticket_refund_total' => 'integer',
+        'participant_fee_refund_total' => 'integer',
+        'commission_reversal_total' => 'integer',
         'expires_at' => 'datetime',
     ];
 
@@ -63,5 +70,10 @@ class Order extends Model
     public function paymentAttempts()
     {
         return $this->hasMany(PaymentAttempt::class);
+    }
+
+    public function refunds()
+    {
+        return $this->hasMany(Refund::class);
     }
 }

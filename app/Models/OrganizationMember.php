@@ -81,6 +81,7 @@ class OrganizationMember extends Pivot
                 'refund.request' => true,
                 'ticket.manage' => true,
                 'report.export' => true,
+                'checkin.manage' => true,
             ],
             OrganizationRole::EventManager->value => [
                 'event.create' => true,
@@ -90,6 +91,7 @@ class OrganizationMember extends Pivot
                 'refund.request' => false,
                 'ticket.manage' => true,
                 'report.export' => true,
+                'checkin.manage' => true,
             ],
             OrganizationRole::Finance->value => [
                 'event.create' => false,
@@ -99,6 +101,7 @@ class OrganizationMember extends Pivot
                 'refund.request' => true,
                 'ticket.manage' => false,
                 'report.export' => true,
+                'checkin.manage' => false,
             ],
             OrganizationRole::CheckinManager->value => [
                 'event.create' => false,
@@ -107,7 +110,8 @@ class OrganizationMember extends Pivot
                 'member.manage' => false,
                 'refund.request' => false,
                 'ticket.manage' => false,
-                'report.export' => false, // Will have specific checkin capabilities later
+                'report.export' => false,
+                'checkin.manage' => true,
             ],
             OrganizationRole::Viewer->value => [
                 'event.create' => false,
@@ -117,6 +121,7 @@ class OrganizationMember extends Pivot
                 'refund.request' => false,
                 'ticket.manage' => false,
                 'report.export' => true,
+                'checkin.manage' => false,
             ],
         ];
 

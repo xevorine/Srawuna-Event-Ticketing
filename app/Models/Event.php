@@ -100,4 +100,23 @@ class Event extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function staff(): HasMany
+    {
+        return $this->hasMany(EventStaff::class);
+    }
+
+    public function checkinAttempts(): HasMany
+    {
+        return $this->hasMany(CheckinAttempt::class);
+    }
+
+    public function isCheckinOpen(): bool
+    {
+        if (!$this->checkin_opens_at || !$this->checkin_closes_at) {
+            return false;
+        }
+
+        return now()->between($this->checkin_opens_at, $this->checkin_closes_at);
+    }
 }

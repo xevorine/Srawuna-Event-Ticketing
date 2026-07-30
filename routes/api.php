@@ -29,6 +29,19 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/{event}/ticket-types/{ticket_type}', [TicketTypeController::class, 'show']);
         Route::put('/{event}/ticket-types/{ticket_type}', [TicketTypeController::class, 'update']);
         Route::delete('/{event}/ticket-types/{ticket_type}', [TicketTypeController::class, 'destroy']);
+
+        // Check-in & Staff
+        Route::prefix('/{event}/checkin')->group(function () {
+            Route::post('/scan', [\App\Http\Controllers\Api\CheckinController::class, 'scan']);
+            Route::get('/attempts', [\App\Http\Controllers\Api\CheckinController::class, 'attempts']);
+            Route::get('/stats', [\App\Http\Controllers\Api\CheckinController::class, 'stats']);
+        });
+
+        Route::prefix('/{event}/staff')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Api\CheckinController::class, 'staff']);
+            Route::post('/', [\App\Http\Controllers\Api\CheckinController::class, 'assignStaff']);
+            Route::delete('/{user}', [\App\Http\Controllers\Api\CheckinController::class, 'removeStaff']);
+        });
     });
 
     // Orders
@@ -37,6 +50,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/{order:public_id}', [OrderController::class, 'show']);
         Route::post('/{order:public_id}/cancel', [OrderController::class, 'cancel']);
         Route::post('/{order:public_id}/pay', [\App\Http\Controllers\Api\PaymentController::class, 'pay']);
+        Route::post('/{order:public_id}/refund', [\App\Http\Controllers\Api\RefundController::class, 'store']);
+        Route::post('/{order:public_id}/admin-refund', [\App\Http\Controllers\Api\RefundController::class, 'adminRefund']);
+    });
+
+    // Refunds
+    Route::prefix('refunds')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\RefundController::class, 'index']);
+        Route::get('/{refund:public_id}', [\App\Http\Controllers\Api\RefundController::class, 'show']);
+        Route::post('/{refund:public_id}/review', [\App\Http\Controllers\Api\RefundController::class, 'review']);
     });
 });
 

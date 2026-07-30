@@ -31,4 +31,12 @@ class MockGatewayAdapter implements PaymentGatewayContract
             ],
         ];
     }
+
+    public function refund(string $transactionId, int $amount, string $idempotencyKey): array
+    {
+        return [
+            'status' => 'success',
+            'provider_reference' => 'mock-refund-' . Str::uuid()->toString(),
+        ];
+    }
 }

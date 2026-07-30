@@ -52,4 +52,38 @@ class TicketPolicy
 
         return true;
     }
+
+    /**
+     * Check if a user can scan/check-in this ticket.
+     */
+    public function checkin(User $user, Ticket $ticket): bool
+    {
+        $orderItem = $ticket->orderItem()->with('order.event')->first();
+        $event     = $orderItem?->order?->event;
+
+        if (!$event) {
+            return false;
+        }
+
+        // Check if user is event staff
+        $isStaff = \App\Models\EventStaff::where('event_id', $event->id)
+            ->where('user_id', $user->id)
+            ->exists();
+
+        if ($isStaff) {
+            return true;
+        }
+
+        // Check organization capabilities
+        $member = $user->organizations()
+            ->where('organizations.id', $event->organization_id)
+            ->first()
+            ?->membership;
+
+        if (!$member) {
+            return false;
+        }
+
+        return $member->hasCapability('checkin.manage') || $member->hasCapability('ticket.manage');
+    }
 }

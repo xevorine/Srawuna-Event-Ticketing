@@ -14,6 +14,7 @@ class PaymentAttempt extends Model
     public const STATUS_PENDING = 'pending';
     public const STATUS_SUCCESS = 'success';
     public const STATUS_FAILED = 'failed';
+    public const STATUS_REFUNDED = 'refunded';
 
     protected $fillable = [
         'public_id',
@@ -43,5 +44,10 @@ class PaymentAttempt extends Model
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function refund()
+    {
+        return $this->hasOne(Refund::class);
     }
 }

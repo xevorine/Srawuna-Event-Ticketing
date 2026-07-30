@@ -49,7 +49,25 @@ class HandleWebhook
                     }
 
                     // Dispatch domain event: triggers ticket issuance after commit
-                        OrderPaid::dispatch($order);
+                    OrderPaid::dispatch($order);
+                } elseif ($order->status === Order::STATUS_EXPIRED) {
+                    // Late payment after expiry -> system refund
+                    $order->update(['paid_at' => now()]); // record without moving counters
+                    
+                    $refund = \App\Models\Refund::create([
+                        'payment_attempt_id' => $attempt->id,
+                        'order_id' => $order->id,
+                        'source' => \App\Enums\RefundSource::System,
+                        'status' => \App\Enums\RefundStatus::Approved,
+                        'reason' => 'late_payment_after_expiry',
+                        'idempotency_key' => 'refund-' . $attempt->id,
+                        'amount' => $order->total_amount,
+                        'ticket_amount' => $order->total_amount,
+                        'participant_fee_amount' => 0,
+                        'commission_reversal_amount' => 0,
+                    ]);
+
+                    app(\App\Actions\Refunds\ProcessFullRefund::class)->execute($refund);
                 }
             } elseif ($verification['status'] === 'failed') {
                 $attempt->update([

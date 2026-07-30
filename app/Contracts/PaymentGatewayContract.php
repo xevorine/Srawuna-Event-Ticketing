@@ -21,4 +21,14 @@ interface PaymentGatewayContract
      * @return array Returns an array containing 'status' and 'payload'.
      */
     public function verifyTransaction(string $transactionId): array;
+
+    /**
+     * Process a refund for a payment.
+     *
+     * @param string $transactionId  The original transaction/provider reference.
+     * @param int    $amount         Amount to refund in smallest currency unit.
+     * @param string $idempotencyKey Unique key to prevent duplicate refunds.
+     * @return array{status: string, provider_reference: ?string}
+     */
+    public function refund(string $transactionId, int $amount, string $idempotencyKey): array;
 }
