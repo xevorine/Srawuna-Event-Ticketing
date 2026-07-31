@@ -109,17 +109,12 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google/callback', [\App\Http\Controllers\Auth\SocialiteController::class, 'callback'])->name('google.callback');
 });
 
-// Participant Dummy Routes
-Route::get('/events', function () {
-    return Inertia::render('Welcome');
-})->name('events');
+// Public Event Catalog
+Route::get('/', [\App\Http\Controllers\EventCatalogController::class, 'index'])->name('events');
+Route::get('/events/{event:slug}', [\App\Http\Controllers\EventCatalogController::class, 'show'])->name('events.detail');
 
-Route::get('/events/{id}', function ($id) {
-    return Inertia::render('Event/EventDetail', ['id' => $id]);
-})->name('events.detail');
-
-Route::get('/events/{id}/tickets', function ($id) {
-    return Inertia::render('Event/TicketSelection', ['id' => $id]);
+Route::get('/events/{event:slug}/tickets', function ($slug) {
+    return Inertia::render('Event/TicketSelection', ['id' => $slug]);
 })->name('events.tickets');
 
 Route::get('/checkout', function () {

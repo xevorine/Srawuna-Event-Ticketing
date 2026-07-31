@@ -1,172 +1,146 @@
-<script setup lang="ts">
+<script setup>
 import { ref, watch } from 'vue';
-import { Head, router, Link } from '@inertiajs/vue3';
-import PublicLayout from '@/Layouts/PublicLayout.vue';
-import EventCard from '@/Components/EventCard.vue';
-import TextInput from '@/Components/TextInput.vue';
-import SecondaryButton from '@/Components/SecondaryButton.vue';
-import type { Event, Category } from '@/types';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Search, Filter, MapPin, Calendar, Tag } from 'lucide-vue-next';
 import debounce from 'lodash/debounce';
+import ParticipantLayout from '@/Layouts/ParticipantLayout.vue';
+import StatusBadge from '@/Components/ui/StatusBadge.vue';
+import MoneyDisplay from '@/Components/ui/MoneyDisplay.vue';
 
-const props = defineProps<{
-    events: {
-        data: Event[];
-        links: any[];
-        current_page: number;
-        last_page: number;
-    };
-    categories: Category[];
-    filters: {
-        search?: string;
-        category?: string;
-        city?: string;
-        format?: string;
-        sort?: string;
-    };
-}>();
+defineOptions({ layout: ParticipantLayout });
+
+const props = defineProps({
+    events: Object,
+    categories: Array,
+    filters: Object,
+});
 
 const search = ref(props.filters.search || '');
-const category = ref(props.filters.category || '');
-const city = ref(props.filters.city || '');
-const format = ref(props.filters.format || '');
-const sort = ref(props.filters.sort || 'newest');
+const cat = ref(props.filters.category || 'Semua');
+const city = ref(props.filters.city || 'Semua Kota');
+const sort = ref(props.filters.sort || 'tanggal');
+
+const cities = ["Semua Kota", "Solo", "Jakarta", "Bandung", "Surabaya"];
 
 const applyFilters = debounce(() => {
     router.get(
-        route('catalog.index'),
+        route('events'),
         {
             search: search.value,
-            category: category.value,
-            city: city.value,
-            format: format.value,
+            category: cat.value === 'Semua' ? '' : cat.value,
+            city: city.value === 'Semua Kota' ? '' : city.value,
             sort: sort.value,
         },
         { preserveState: true, preserveScroll: true, replace: true }
     );
 }, 300);
 
-watch([search, category, city, format, sort], () => {
+watch([search, cat, city, sort], () => {
     applyFilters();
 });
-
-const resetFilters = () => {
-    search.value = '';
-    category.value = '';
-    city.value = '';
-    format.value = '';
-    sort.value = 'newest';
-};
 </script>
 
 <template>
-    <Head title="Jelajahi Acara" />
+    <Head title="Temukan Event" />
 
-    <PublicLayout>
-        <!-- Hero Section -->
-        <div class="bg-surface border-b border-border py-12 sm:py-16">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-                <h1 class="text-3xl sm:text-5xl font-bold text-ink-950 mb-4">Temukan Acara Menarik</h1>
-                <p class="text-lg text-ink-700 max-w-2xl mx-auto">
-                    Jelajahi berbagai acara konser, seminar, dan komunitas terbaik di seluruh Indonesia.
-                </p>
-                <div class="mt-8 max-w-xl mx-auto">
-                    <TextInput
-                        v-model="search"
-                        type="search"
-                        placeholder="Cari nama acara..."
-                        class="w-full h-12 text-lg shadow-sm"
-                    />
-                </div>
+    <div class="mb-8">
+        <h1 class="text-2xl font-semibold text-ink-950 mb-1">Temukan Event</h1>
+        <p class="text-ink-700 text-sm">Konser, workshop, festival, dan lebih banyak lagi di kotamu.</p>
+    </div>
+
+    <!-- Search + Filters -->
+    <div class="bg-white border border-border rounded-lg p-4 mb-6">
+        <div class="flex gap-2 mb-4">
+            <div class="flex-1 relative">
+                <Search :size="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                    type="text"
+                    placeholder="Cari event..."
+                    v-model="search"
+                    class="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-2 focus:outline-brand-700 bg-white"
+                />
             </div>
+            <select
+                v-model="sort"
+                class="px-3 py-2 text-sm border border-border rounded-lg bg-white text-ink-950 focus:outline-2 focus:outline-brand-700"
+            >
+                <option value="tanggal">Urutkan: Tanggal</option>
+                <option value="terbaru">Terbaru</option>
+                <option value="populer">Populer</option>
+            </select>
         </div>
 
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-            <div class="flex flex-col lg:flex-row gap-8">
-                <!-- Filters Sidebar -->
-                <aside class="w-full lg:w-64 shrink-0 space-y-6">
-                    <div class="bg-surface border border-border rounded-lg p-5">
-                        <div class="flex items-center justify-between mb-4">
-                            <h2 class="font-semibold text-ink-950">Filter</h2>
-                            <button 
-                                v-if="search || category || city || format || sort !== 'newest'"
-                                @click="resetFilters"
-                                class="text-sm text-brand-600 hover:text-brand-700 transition-colors"
-                            >
-                                Reset
-                            </button>
-                        </div>
-                        
-                        <div class="space-y-5">
-                            <div>
-                                <label class="block text-sm font-medium text-ink-950 mb-1.5">Kategori</label>
-                                <select v-model="category" class="w-full rounded-md border-border bg-canvas text-ink-950 focus:border-brand-600 focus:ring-brand-600 sm:text-sm">
-                                    <option value="">Semua Kategori</option>
-                                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-                                        {{ cat.name }}
-                                    </option>
-                                </select>
-                            </div>
+        <div class="flex flex-wrap gap-2 text-sm">
+            <div class="flex items-center gap-1 text-gray-400">
+                <Tag :size="12" />
+                <span class="text-xs">Kategori:</span>
+            </div>
+            <button @click="cat = 'Semua'"
+                class="px-3 py-1 rounded-full text-xs border transition-colors"
+                :class="cat === 'Semua' ? 'bg-brand-700 text-white border-brand-700' : 'border-border text-ink-700 hover:border-brand-700'">
+                Semua
+            </button>
+            <button v-for="c in categories" :key="c.id" @click="cat = c.id"
+                class="px-3 py-1 rounded-full text-xs border transition-colors"
+                :class="cat === c.id ? 'bg-brand-700 text-white border-brand-700' : 'border-border text-ink-700 hover:border-brand-700'">
+                {{ c.name }}
+            </button>
+            <div class="flex items-center gap-1 text-gray-400 ml-2">
+                <MapPin :size="12" />
+                <span class="text-xs">Kota:</span>
+            </div>
+            <button v-for="c in cities" :key="c" @click="city = c"
+                class="px-3 py-1 rounded-full text-xs border transition-colors"
+                :class="city === c ? 'bg-brand-700 text-white border-brand-700' : 'border-border text-ink-700 hover:border-brand-700'">
+                {{ c }}
+            </button>
+        </div>
+    </div>
 
-                            <div>
-                                <label class="block text-sm font-medium text-ink-950 mb-1.5">Format</label>
-                                <select v-model="format" class="w-full rounded-md border-border bg-canvas text-ink-950 focus:border-brand-600 focus:ring-brand-600 sm:text-sm">
-                                    <option value="">Semua Format</option>
-                                    <option value="Offline">Offline</option>
-                                    <option value="Online">Online</option>
-                                    <option value="Hybrid">Hybrid</option>
-                                </select>
-                            </div>
+    <!-- Results count -->
+    <p class="text-sm text-ink-700 mb-4">{{ events.total || events.data.length }} event ditemukan</p>
 
-                            <div>
-                                <label class="block text-sm font-medium text-ink-950 mb-1.5">Urutkan</label>
-                                <select v-model="sort" class="w-full rounded-md border-border bg-canvas text-ink-950 focus:border-brand-600 focus:ring-brand-600 sm:text-sm">
-                                    <option value="newest">Terbaru Ditambahkan</option>
-                                    <option value="closest">Tanggal Terdekat</option>
-                                </select>
-                            </div>
-                        </div>
+    <!-- Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <Link v-for="event in events.data" :key="event.id" :href="route('events.detail', event.slug)" 
+            class="group bg-white border border-border rounded-lg overflow-hidden hover:shadow-sm transition-shadow">
+            <div class="aspect-[16/7] bg-canvas overflow-hidden">
+                <img
+                    :src="event.banner_path"
+                    :alt="event.title"
+                    class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                />
+            </div>
+            <div class="p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs bg-canvas text-ink-700 border border-border px-2 py-0.5 rounded">{{ event.category?.name }}</span>
+                    <StatusBadge :status="event.format" />
+                </div>
+                <h3 class="font-semibold text-ink-950 text-sm leading-snug mb-1 group-hover:text-brand-700 transition-colors">{{ event.title }}</h3>
+                <div class="flex flex-col gap-1 text-xs text-ink-700">
+                    <div class="flex items-center gap-1.5">
+                        <Calendar :size="11" class="text-gray-400" />
+                        {{ new Date(event.starts_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }} &middot; {{ new Date(event.starts_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) }} WIB
                     </div>
-                </aside>
-
-                <!-- Events Grid -->
-                <div class="flex-1">
-                    <div v-if="events.data.length === 0" class="flex flex-col items-center justify-center bg-surface border border-border rounded-lg p-12 text-center">
-                        <svg class="h-16 w-16 text-ink-700 opacity-50 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75l-2.489-2.489m0 0a3.375 3.375 0 10-4.773-4.773 3.375 3.375 0 004.774 4.774zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <h3 class="text-lg font-medium text-ink-950 mb-2">Tidak ada acara yang cocok</h3>
-                        <p class="text-ink-700 mb-6">Coba sesuaikan filter atau kata kunci pencarian Anda.</p>
-                        <SecondaryButton @click="resetFilters">Reset Filter</SecondaryButton>
-                    </div>
-                    
-                    <div v-else>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                            <EventCard 
-                                v-for="event in events.data" 
-                                :key="event.id" 
-                                :event="event" 
-                            />
-                        </div>
-
-                        <!-- Pagination -->
-                        <div v-if="events.last_page > 1" class="mt-10 flex justify-center space-x-2">
-                            <component
-                                :is="link.url ? Link : 'span'"
-                                v-for="(link, key) in events.links"
-                                :key="key"
-                                :href="link.url"
-                                v-html="link.label"
-                                class="px-4 py-2 rounded-md border text-sm font-medium transition-colors"
-                                :class="[
-                                    link.active 
-                                        ? 'bg-brand-700 text-white border-brand-700' 
-                                        : (link.url ? 'bg-surface border-border text-ink-700 hover:bg-canvas' : 'bg-canvas border-transparent text-ink-700 opacity-50 cursor-not-allowed')
-                                ]"
-                            />
-                        </div>
+                    <div class="flex items-center gap-1.5">
+                        <MapPin :size="11" class="text-gray-400" />
+                        {{ event.city }}
                     </div>
                 </div>
+                <div class="mt-3 pt-3 border-t border-border flex items-center justify-between">
+                    <span class="text-xs text-ink-700">{{ event.organization?.name }}</span>
+                    <span class="text-sm font-semibold text-brand-700">
+                        <MoneyDisplay v-if="event.ticket_types && event.ticket_types.length > 0" :amount="Math.min(...event.ticket_types.map(t => t.price))" />
+                        <span v-else>Gratis</span>
+                    </span>
+                </div>
             </div>
-        </div>
-    </PublicLayout>
+        </Link>
+    </div>
+
+    <div v-if="events.data.length === 0" class="flex flex-col items-center py-20 gap-3 text-center">
+        <Filter :size="32" class="text-border" />
+        <p class="font-medium text-ink-950">Tidak ada event yang cocok</p>
+        <p class="text-sm text-ink-700">Coba ubah filter atau kata kunci pencarian.</p>
+    </div>
 </template>

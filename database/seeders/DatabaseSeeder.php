@@ -36,5 +36,10 @@ class DatabaseSeeder extends Seeder
             'email' => 'participant@srawuna.test',
         ]);
         $participantUser->roles()->attach($participantRole);
+
+        // 3. Mock Data for Figma UI Testing
+        $this->call([
+            MockDataSeeder::class,
+        ]);
     }
 }
