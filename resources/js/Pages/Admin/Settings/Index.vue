@@ -28,12 +28,12 @@ defineProps<{
                         <form @submit.prevent="" class="space-y-4">
                             <div>
                                 <InputLabel for="commission" value="Komisi Platform (%)" />
-                                <TextInput id="commission" type="number" class="mt-1 block w-full" value="5" />
+                                <TextInput id="commission" type="number" class="mt-1 block w-full" modelValue="5" />
                                 <p class="mt-1 text-sm text-ink-500">Persentase potongan dari harga tiket untuk platform.</p>
                             </div>
                             <div>
                                 <InputLabel for="participant_fee" value="Biaya Layanan Pembeli (Rp)" />
-                                <TextInput id="participant_fee" type="number" class="mt-1 block w-full" value="2500" />
+                                <TextInput id="participant_fee" type="number" class="mt-1 block w-full" modelValue="2500" />
                                 <p class="mt-1 text-sm text-ink-500">Biaya tetap yang dibebankan kepada pembeli saat checkout.</p>
                             </div>
                             
@@ -48,7 +48,7 @@ defineProps<{
                         <div class="space-y-3">
                             <div>
                                 <InputLabel value="Harga Tiket (Rp)" />
-                                <TextInput type="number" class="mt-1 block w-full bg-surface" value="100000" />
+                                <TextInput type="number" class="mt-1 block w-full bg-surface" modelValue="100000" />
                             </div>
                             <div class="border-t border-border pt-3 mt-3">
                                 <div class="flex justify-between text-sm">

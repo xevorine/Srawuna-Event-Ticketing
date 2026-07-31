@@ -41,11 +41,8 @@ const isValid = computed(() => {
 
 const processCheckout = () => {
     if (!isValid.value) return;
-    // Call backend to process checkout
-    router.post(`/events/${props.event.slug}/process-checkout`, {
-        buyer: { name: buyerName.value, email: buyerEmail.value, phone: buyerPhone.value },
-        attendees: attendees.value
-    });
+    // Navigate to mock payment page for UI testing
+    router.get(`/payment/trx-123`);
 };
 </script>
 

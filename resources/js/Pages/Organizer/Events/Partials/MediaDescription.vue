@@ -15,6 +15,13 @@ const form = useForm({
     banner_path: null as File | null,
 });
 
+const handleFileUpload = (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    if (target && target.files) {
+        form.banner_path = target.files[0];
+    }
+};
+
 const submit = () => {
     form.post(route('organizer.events.update', props.event.public_id), {
         preserveScroll: true,
@@ -45,7 +52,7 @@ const submit = () => {
                     file:bg-brand-50 file:text-brand-700
                     hover:file:bg-brand-100"
                     accept="image/*"
-                    @input="form.banner_path = $event.target.files[0]"
+                    @change="handleFileUpload"
                 />
                 <InputError class="mt-2" :message="form.errors.banner_path" />
                 <p class="mt-1 text-xs text-ink-700">Rasio disarankan 16:9 atau minimal lebar 1200px.</p>

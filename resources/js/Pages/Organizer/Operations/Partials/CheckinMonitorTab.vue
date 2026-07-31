@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ScanFace, CheckCircle2, XCircle, Clock, Smartphone, Activity } from 'lucide-vue-next';
-import Button from '@/Components/Button.vue';
+
 import { Link } from '@inertiajs/vue3';
 
 const props = defineProps<{
@@ -47,9 +47,9 @@ const ticketBreakdown = [
                 </div>
             </div>
             
-            <Button as="a" :href="route('organizer.events.scanner', event?.public_id || 'EVT-123')" class="flex items-center gap-2">
+            <Link :href="route('organizer.events.scanner', event?.public_id || 'EVT-123')" class="inline-flex items-center justify-center rounded-md border border-transparent bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition duration-150 ease-in-out hover:bg-brand-600 focus:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:ring-offset-2 active:bg-brand-700 gap-2">
                 <Smartphone class="w-4 h-4" /> Buka Scanner
-            </Button>
+            </Link>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

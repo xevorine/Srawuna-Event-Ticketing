@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Head, router, Deferred } from '@inertiajs/vue3';
-import AppLayout from '@/Layouts/AppLayout.vue';
+import OrgLayout from '@/Layouts/OrgLayout.vue';
 import SummaryTab from './Partials/SummaryTab.vue';
 import TicketsTab from './Partials/TicketsTab.vue';
 import OrdersTab from './Partials/OrdersTab.vue';
@@ -43,7 +43,7 @@ const switchTab = (tabId: string) => {
 <template>
     <Head :title="`${event.title} - Operasi Event`" />
 
-    <AppLayout>
+    <OrgLayout>
         <template #header>
             <div class="flex items-center gap-4">
                 <button
@@ -154,5 +154,5 @@ const switchTab = (tabId: string) => {
                 </div>
             </div>
         </div>
-    </AppLayout>
+    </OrgLayout>
 </template>

@@ -122,6 +122,7 @@ class MockDataSeeder extends Seeder
                 'slug' => Str::slug($mockEvent['title']),
                 'category_id' => $categoryModels[$mockEvent['category']]->id,
                 'organization_id' => $orgModels[$mockEvent['organizer']]->id,
+                'timezone' => 'Asia/Jakarta',
                 'format' => $mockEvent['format'],
                 'starts_at' => $mockEvent['starts_at'],
                 'ends_at' => $mockEvent['ends_at'],
@@ -152,11 +153,10 @@ class MockDataSeeder extends Seeder
             'description' => "Akses area umum, Gelang festival, Welcome drink",
             'price' => 150000,
             'capacity' => 800,
-            'sales_starts_at' => '2026-07-01 00:00:00',
-            'sales_ends_at' => '2026-08-15 16:00:00',
+            'sales_start_at' => '2026-07-01 00:00:00',
+            'sales_end_at' => '2026-08-15 16:00:00',
             'max_per_order' => 10,
             'is_active' => true,
-            'created_by' => $organizerUser->id,
         ]);
 
         TicketType::firstOrCreate([
@@ -167,11 +167,10 @@ class MockDataSeeder extends Seeder
             'description' => "Akses area VIP, Meet & greet artis, Merchandise eksklusif, Makan malam gala",
             'price' => 300000,
             'capacity' => 200,
-            'sales_starts_at' => '2026-07-01 00:00:00',
-            'sales_ends_at' => '2026-08-15 16:00:00',
+            'sales_start_at' => '2026-07-01 00:00:00',
+            'sales_end_at' => '2026-08-15 16:00:00',
             'max_per_order' => 5,
             'is_active' => true,
-            'created_by' => $organizerUser->id,
         ]);
         
         TicketType::firstOrCreate([
@@ -182,11 +181,10 @@ class MockDataSeeder extends Seeder
             'description' => "Akses area umum, Gratis untuk komunitas terdaftar",
             'price' => 0,
             'capacity' => 200,
-            'sales_starts_at' => '2026-07-01 00:00:00',
-            'sales_ends_at' => '2026-08-10 23:59:59',
+            'sales_start_at' => '2026-07-01 00:00:00',
+            'sales_end_at' => '2026-08-10 23:59:59',
             'max_per_order' => 2,
             'is_active' => true,
-            'created_by' => $organizerUser->id,
         ]);
         
         // Workshop Ticket Types
@@ -199,11 +197,10 @@ class MockDataSeeder extends Seeder
             'description' => "Tiket gratis untuk workshop",
             'price' => 0,
             'capacity' => 60,
-            'sales_starts_at' => '2026-07-01 00:00:00',
-            'sales_ends_at' => '2026-08-22 09:00:00',
+            'sales_start_at' => '2026-07-01 00:00:00',
+            'sales_end_at' => '2026-08-22 09:00:00',
             'max_per_order' => 1,
             'is_active' => true,
-            'created_by' => $organizerUser->id,
         ]);
 
         // Pasar Seni
@@ -216,11 +213,10 @@ class MockDataSeeder extends Seeder
             'description' => "Tiket terusan untuk 2 hari",
             'price' => 50000,
             'capacity' => 800,
-            'sales_starts_at' => '2026-07-01 00:00:00',
-            'sales_ends_at' => '2026-09-05 10:00:00',
+            'sales_start_at' => '2026-07-01 00:00:00',
+            'sales_end_at' => '2026-09-05 10:00:00',
             'max_per_order' => 5,
             'is_active' => true,
-            'created_by' => $organizerUser->id,
         ]);
 
         // Tech Summit
@@ -233,11 +229,10 @@ class MockDataSeeder extends Seeder
             'description' => "Makan siang dan materi",
             'price' => 500000,
             'capacity' => 2000,
-            'sales_starts_at' => '2026-07-01 00:00:00',
-            'sales_ends_at' => '2026-10-10 08:00:00',
+            'sales_start_at' => '2026-07-01 00:00:00',
+            'sales_end_at' => '2026-10-10 08:00:00',
             'max_per_order' => 5,
             'is_active' => true,
-            'created_by' => $organizerUser->id,
         ]);
     }
 }

@@ -20,7 +20,7 @@ const setQty = (id, v, max) => {
 };
 
 const subtotal = computed(() => {
-    return props.ticketTypes.reduce((s, t) => s + (quantities.value[t.id] ?? 0) * t.price, 0);
+    return ticketTypes.reduce((s, t) => s + (quantities.value[t.id] ?? 0) * t.price, 0);
 });
 
 const totalTickets = computed(() => {
@@ -28,10 +28,8 @@ const totalTickets = computed(() => {
 });
 
 const checkout = () => {
-    // Navigate to checkout passing the quantities
-    router.post(`/events/${props.event.slug}/checkout`, {
-        tickets: quantities.value
-    });
+    // Navigate to mock checkout page for UI testing
+    router.get(`/checkout`);
 };
 </script>
 
