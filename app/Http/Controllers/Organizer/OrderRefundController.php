@@ -13,7 +13,7 @@ class OrderRefundController extends Controller
 {
     public function store(Request $request, Event $event, Order $order, RequestRefund $requestRefund)
     {
-        $this->authorize('view', $event);
+        \Illuminate\Support\Facades\Gate::authorize('view', $event);
 
         if ($order->event_id !== $event->id) {
             abort(404);

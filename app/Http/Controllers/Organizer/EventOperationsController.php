@@ -7,12 +7,13 @@ use App\Models\Event;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Support\Facades\Gate;
 
 class EventOperationsController extends Controller
 {
     public function show(Request $request, Event $event): Response
     {
-        $this->authorize('view', $event);
+        Gate::authorize('view', $event);
 
         $tab = $request->query('tab', 'summary');
 
