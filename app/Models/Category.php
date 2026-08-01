@@ -22,6 +22,17 @@ class Category extends Model
         'is_active' => 'boolean',
     ];
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($category) {
+            if (empty($category->public_id)) {
+                $category->public_id = (string) \Illuminate\Support\Str::uuid();
+            }
+        });
+    }
+
     public function events()
     {
         return $this->hasMany(Event::class);
