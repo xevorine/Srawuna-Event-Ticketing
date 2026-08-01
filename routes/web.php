@@ -45,7 +45,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('organizer')->name('organizer.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/team', [TeamController::class, 'index'])->name('team.index');
-        Route::get('/settings', function () { return Inertia::render('Organizer/Settings'); })->name('settings');
+        Route::get('/settings', [\App\Http\Controllers\Organizer\SettingsController::class, 'index'])->name('settings');
+        Route::put('/settings', [\App\Http\Controllers\Organizer\SettingsController::class, 'update'])->name('settings.update');
 
         Route::get('/events', [EventController::class, 'index'])->name('events.index');
         Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
