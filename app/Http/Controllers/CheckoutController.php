@@ -52,7 +52,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, Event $event, CreateOrder $createOrder)
+    public function store(Request $request, Event $event, CreateOrder $createOrder, \App\Actions\Payments\InitiatePayment $initiatePayment)
     {
         $validated = $request->validate([
             'tickets' => ['required', 'array', 'min:1'],
@@ -78,8 +78,14 @@ class CheckoutController extends Controller
                 $validated['promotion_code'] ?? null
             );
 
-            // Redirect to dashboard (or order detail later)
-            return redirect()->route('dashboard')->with('success', 'Pesanan berhasil dibuat!');
+            if ($order->total_amount > 0) {
+                $paymentData = $initiatePayment->execute($order);
+                if (!empty($paymentData['payment_url'])) {
+                    return Inertia::location($paymentData['payment_url']);
+                }
+            }
+
+            return redirect()->route('orders.show', $order->public_id)->with('success', 'Pesanan berhasil dibuat!');
 
         } catch (\InvalidArgumentException $e) {
             return back()->withErrors(['tickets' => $e->getMessage()]);

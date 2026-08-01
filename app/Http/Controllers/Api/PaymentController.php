@@ -27,12 +27,23 @@ class PaymentController extends Controller
 
     public function webhook(Request $request, HandleWebhook $handleWebhook)
     {
-        // In a real scenario, validate webhook signature here using $request->header(...)
+        $transactionId = $request->input('order_id'); // Midtrans uses order_id
+        $statusCode = $request->input('status_code');
+        $grossAmount = $request->input('gross_amount');
+        $signatureKey = $request->input('signature_key');
 
-        $transactionId = $request->input('transaction_id');
+        if (! $transactionId || ! $statusCode || ! $grossAmount || ! $signatureKey) {
+            return response()->json(['message' => 'Invalid payload'], 400);
+        }
 
-        if (! $transactionId) {
-            return response()->json(['message' => 'Missing transaction_id'], 400);
+        $serverKey = config('services.midtrans.server_key');
+
+        // Midtrans signature verification
+        if ($serverKey) {
+            $expectedSignature = hash('sha512', $transactionId . $statusCode . $grossAmount . $serverKey);
+            if ($expectedSignature !== $signatureKey) {
+                return response()->json(['message' => 'Invalid signature'], 403);
+            }
         }
 
         try {

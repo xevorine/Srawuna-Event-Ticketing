@@ -14,8 +14,9 @@ class PaymentServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PaymentGatewayContract::class, function ($app) {
-            // Here you can conditionally return different adapters
-            // based on config, e.g., if (config('services.midtrans.enabled')) return new MidtransAdapter;
+            if (config('services.midtrans.server_key')) {
+                return new \App\Services\Payments\MidtransGatewayAdapter;
+            }
             return new MockGatewayAdapter;
         });
     }
