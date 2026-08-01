@@ -51,7 +51,7 @@ const tabs = [
         <div class="py-12">
             <div class="mx-auto max-w-5xl sm:px-6 lg:px-8">
                 <!-- Validation Errors / Flash Messages could go here -->
-                <div v-if="$page.props.flash.success" class="mb-4 bg-teal-100 border border-teal-400 text-teal-700 px-4 py-3 rounded relative">
+                <div v-if="$page.props.flash?.success" class="mb-4 bg-teal-100 border border-teal-400 text-teal-700 px-4 py-3 rounded relative">
                     {{ $page.props.flash.success }}
                 </div>
 
