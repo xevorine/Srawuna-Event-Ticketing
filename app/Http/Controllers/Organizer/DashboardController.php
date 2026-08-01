@@ -66,7 +66,7 @@ class DashboardController extends Controller
                 SUM(ticket_refund_total) as ticket_refund,
                 SUM(participant_fee_refund_total) as fee_refund,
                 SUM(commission_reversal_total) as commission_reversal,
-                SUM((SELECT count(*) FROM tickets WHERE tickets.order_id = orders.id)) as tickets_sold
+                SUM((SELECT SUM(quantity) FROM order_items WHERE order_items.order_id = orders.id)) as tickets_sold
             ')
             ->first();
 
