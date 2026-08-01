@@ -46,6 +46,11 @@ class Organization extends Model
         return $this->hasMany(OrganizationMember::class);
     }
 
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
+
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');

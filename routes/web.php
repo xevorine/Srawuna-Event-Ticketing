@@ -98,20 +98,19 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/organizers', [OrganizerController::class, 'index'])->name('organizers.index');
+    Route::post('/organizers/{organization:public_id}/verify', [OrganizerController::class, 'verify'])->name('organizers.verify');
     Route::get('/events', [App\Http\Controllers\Admin\EventController::class, 'index'])->name('events.index');
+    Route::post('/events/{event:public_id}/moderate', [App\Http\Controllers\Admin\EventController::class, 'moderate'])->name('events.moderate');
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/refunds', [RefundController::class, 'index'])->name('refunds.index');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::post('/users/{user:public_id}/toggle-organizer', [UserController::class, 'toggleOrganizer'])->name('users.toggle-organizer');
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
+    Route::put('/settings', [PlatformSettingController::class, 'update'])->name('settings.update');
 
-    // UI Mocks requested by user
-    Route::get('/orgs', function () { return Inertia::render('Admin/OrgVerification'); })->name('orgs');
-    Route::get('/moderation', function () { return Inertia::render('Admin/Moderation'); })->name('moderation');
-    Route::get('/platform', function () { return Inertia::render('Admin/PlatformSettings'); })->name('platform');
-    Route::get('/audit', function () { return Inertia::render('Admin/AuditLog'); })->name('audit');
-    Route::get('/health', function () { return Inertia::render('Admin/Health'); })->name('health');
+    Route::get('/audit', [App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit');
+    Route::get('/health', [App\Http\Controllers\Admin\HealthController::class, 'index'])->name('health');
 });
 
 // OAuth Routes

@@ -10,13 +10,13 @@ const page = usePage();
 
 const links = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/admin/orgs", label: "Verifikasi Organizer", icon: CheckSquare },
-  { to: "/admin/moderation", label: "Moderasi Event", icon: Calendar },
+  { to: "/admin/organizers", label: "Verifikasi Organizer", icon: CheckSquare },
+  { to: "/admin/events", label: "Moderasi Event", icon: Calendar },
   { to: "/admin/categories", label: "Kategori Event", icon: Tag },
   { to: "/admin/transactions", label: "Transaksi", icon: CreditCard },
   { to: "/admin/refunds", label: "Refund", icon: RefreshCw },
   { to: "/admin/users", label: "Pengguna", icon: Users },
-  { to: "/admin/platform", label: "Pengaturan Platform", icon: Settings },
+  { to: "/admin/settings", label: "Pengaturan Platform", icon: Settings },
   { to: "/admin/audit", label: "Audit Log", icon: FileText },
   { to: "/admin/health", label: "System Health", icon: Activity },
 ];
