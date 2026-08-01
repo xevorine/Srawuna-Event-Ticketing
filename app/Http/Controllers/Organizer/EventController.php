@@ -24,6 +24,8 @@ class EventController extends Controller
         }
 
         $events = Event::where('organization_id', $organization->id)
+            ->withSum('ticketTypes', 'capacity')
+            ->withSum('ticketTypes', 'sold_quantity')
             ->orderBy('created_at', 'desc')
             ->get();
 
