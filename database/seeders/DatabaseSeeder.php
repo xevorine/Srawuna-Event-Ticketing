@@ -50,7 +50,19 @@ class DatabaseSeeder extends Seeder
         ]);
         $participantUser->roles()->attach($participantRole);
 
-        // 3. Mock Data for Figma UI Testing (Removed to allow manual input)
+        // 3. Seed Basic Categories
+        $categories = ['Musik', 'Workshop', 'Seni & Budaya', 'Konferensi', 'Olahraga'];
+        foreach ($categories as $cat) {
+            \App\Models\Category::firstOrCreate(
+                ['name' => $cat],
+                [
+                    'slug' => \Illuminate\Support\Str::slug($cat),
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // 4. Mock Data for Figma UI Testing (Removed to allow manual input)
         // $this->call([
         //     MockDataSeeder::class,
         // ]);
