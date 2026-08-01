@@ -22,6 +22,9 @@ class TicketTypeController extends Controller
             'sort_order' => 'integer',
         ]);
 
+        $validated['capacity'] = $validated['quota'];
+        unset($validated['quota']);
+
         $event->ticketTypes()->create($validated);
 
         return back()->with('success', 'Tipe tiket berhasil ditambahkan.');
@@ -46,6 +49,9 @@ class TicketTypeController extends Controller
         if ($validated['quota'] < ($ticketType->sold_quantity + $ticketType->reserved_quantity)) {
             return back()->withErrors(['quota' => 'Kuota tidak boleh kurang dari jumlah yang sudah terjual atau dipesan.']);
         }
+
+        $validated['capacity'] = $validated['quota'];
+        unset($validated['quota']);
 
         $ticketType->update($validated);
 
