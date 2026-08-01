@@ -25,6 +25,9 @@ class TicketTypeController extends Controller
         $validated['capacity'] = $validated['quota'];
         unset($validated['quota']);
 
+        $validated['sales_start_at'] = $request->input('sales_start_at', now());
+        $validated['sales_end_at'] = $request->input('sales_end_at', $event->starts_at ?? now()->addMonths(1));
+
         $event->ticketTypes()->create($validated);
 
         return back()->with('success', 'Tipe tiket berhasil ditambahkan.');
@@ -52,6 +55,14 @@ class TicketTypeController extends Controller
 
         $validated['capacity'] = $validated['quota'];
         unset($validated['quota']);
+
+        if ($request->has('sales_start_at')) {
+            $validated['sales_start_at'] = $request->input('sales_start_at');
+        }
+        
+        if ($request->has('sales_end_at')) {
+            $validated['sales_end_at'] = $request->input('sales_end_at');
+        }
 
         $ticketType->update($validated);
 
