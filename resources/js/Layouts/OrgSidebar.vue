@@ -23,40 +23,40 @@ const isActive = (path) => {
         </div>
         
         <nav class="flex-1 overflow-y-auto py-2 px-2 flex flex-col gap-0.5">
-            <Link href="/org/dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors"
-                :class="isActive('/org/dashboard') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
+            <Link href="/organizer/dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors"
+                :class="isActive('/organizer/dashboard') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
                 <LayoutDashboard :size="15" />
                 Dashboard
             </Link>
 
             <div>
                 <button @click="eventsOpen = !eventsOpen" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors"
-                    :class="isActive('/org/events') ? 'text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
+                    :class="isActive('/organizer/events') ? 'text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
                     <CalendarDays :size="15" />
                     <span class="flex-1 text-left">Event</span>
                     <ChevronRight :size="13" class="transition-transform" :class="{ 'rotate-90': eventsOpen }" />
                 </button>
                 <div v-if="eventsOpen" class="ml-6 mt-0.5 flex flex-col gap-0.5">
-                    <Link href="/org/events" class="px-2.5 py-1.5 rounded-md text-sm transition-colors"
-                        :class="page.url === '/org/events' ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
+                    <Link href="/organizer/events" class="px-2.5 py-1.5 rounded-md text-sm transition-colors"
+                        :class="page.url === '/organizer/events' ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
                         Semua Event
                     </Link>
-                    <Link href="/org/events/create" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm transition-colors"
-                        :class="isActive('/org/events/create') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
+                    <Link href="/organizer/events/create" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm transition-colors"
+                        :class="isActive('/organizer/events/create') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
                         <Plus :size="12" />
                         Buat Event
                     </Link>
                 </div>
             </div>
 
-            <Link href="/org/team" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors"
-                :class="isActive('/org/team') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
+            <Link href="/organizer/team" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors"
+                :class="isActive('/organizer/team') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
                 <Users :size="15" />
                 Tim
             </Link>
             
-            <Link href="/org/settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors"
-                :class="isActive('/org/settings') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
+            <Link href="/organizer/settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors"
+                :class="isActive('/organizer/settings') ? 'bg-canvas text-brand-700 font-medium' : 'text-ink-700 hover:bg-canvas'">
                 <Settings :size="15" />
                 Pengaturan
             </Link>

@@ -45,6 +45,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('organizer')->name('organizer.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/team', [TeamController::class, 'index'])->name('team.index');
+        Route::get('/settings', function () { return Inertia::render('Org/PlatformSettings'); })->name('settings');
 
         Route::get('/events', [EventController::class, 'index'])->name('events.index');
         Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
@@ -100,7 +101,15 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/refunds', [RefundController::class, 'index'])->name('refunds.index');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users/{user:public_id}/toggle-organizer', [UserController::class, 'toggleOrganizer'])->name('users.toggle-organizer');
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
+
+    // UI Mocks requested by user
+    Route::get('/orgs', function () { return Inertia::render('Admin/OrgVerification'); })->name('orgs');
+    Route::get('/moderation', function () { return Inertia::render('Admin/Moderation'); })->name('moderation');
+    Route::get('/platform', function () { return Inertia::render('Admin/PlatformSettings'); })->name('platform');
+    Route::get('/audit', function () { return Inertia::render('Admin/AuditLog'); })->name('audit');
+    Route::get('/health', function () { return Inertia::render('Admin/Health'); })->name('health');
 });
 
 // OAuth Routes
@@ -113,58 +122,6 @@ Route::middleware('guest')->group(function () {
 Route::get('/', [\App\Http\Controllers\EventCatalogController::class, 'index'])->name('events');
 Route::get('/events/{event:slug}', [\App\Http\Controllers\EventCatalogController::class, 'show'])->name('events.detail');
 
-Route::get('/events/{event:slug}/tickets', function ($slug) {
-    return Inertia::render('Event/TicketSelection', ['id' => $slug]);
-})->name('events.tickets');
-
-Route::get('/checkout', function () {
-    return Inertia::render('Event/Checkout');
-})->name('checkout');
-
-Route::get('/payment/{id}', function ($id) {
-    return Inertia::render('Event/PaymentStatus', ['id' => $id]);
-})->name('payment.status');
-
-Route::get('/my-tickets', function () {
-    return Inertia::render('Participant/TicketWallet');
-})->name('tickets.wallet');
-
-Route::get('/orders', function () {
-    return Inertia::render('Participant/OrderHistory');
-})->name('orders.history');
-
-Route::get('/scanner', function () {
-    return Inertia::render('Scanner/Index');
-})->name('scanner');
-
-Route::get('/org/dashboard', function () {
-    return Inertia::render('Org/Dashboard');
-})->name('org.dashboard');
-
-Route::get('/org/events', function () {
-    return Inertia::render('Org/EventList');
-})->name('org.events');
-
-Route::get('/org/events/create', function () {
-    return Inertia::render('Org/EventCreate');
-})->name('org.events.create');
-
-Route::get('/org/events/{id}', function () {
-    return Inertia::render('Org/EventDetail');
-})->name('org.events.detail');
-
-Route::prefix('admin')->group(function () {
-    Route::get('/', function () { return Inertia::render('Admin/Overview'); })->name('admin.overview');
-    Route::get('/orgs', function () { return Inertia::render('Admin/OrgVerification'); })->name('admin.orgs');
-    Route::get('/moderation', function () { return Inertia::render('Admin/Moderation'); })->name('admin.moderation');
-    Route::get('/refunds', function () { return Inertia::render('Admin/Refunds'); })->name('admin.refunds');
-    Route::get('/audit', function () { return Inertia::render('Admin/AuditLog'); })->name('admin.audit');
-    Route::get('/platform', function () { return Inertia::render('Admin/PlatformSettings'); })->name('admin.platform');
-    Route::get('/health', function () { return Inertia::render('Admin/Health'); })->name('admin.health');
-    // Placeholders for User/Transaction/Categories
-    Route::get('/transactions', function () { return Inertia::render('Admin/Overview'); })->name('admin.transactions');
-    Route::get('/categories', function () { return Inertia::render('Admin/Overview'); })->name('admin.categories');
-    Route::get('/users', function () { return Inertia::render('Admin/Overview'); })->name('admin.users');
-});
+// End of routes
 
 require __DIR__.'/auth.php';

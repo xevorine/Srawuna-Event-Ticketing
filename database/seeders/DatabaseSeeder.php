@@ -31,15 +31,28 @@ class DatabaseSeeder extends Seeder
         ]);
         $organizerUser->roles()->attach($organizerRole);
 
+        $organization = \App\Models\Organization::create([
+            'name' => 'Srawuna Official',
+            'slug' => 'srawuna-official',
+            'email' => 'organizer@srawuna.test',
+            'status' => 'approved',
+        ]);
+        $organization->members()->create([
+            'user_id' => $organizerUser->id,
+            'member_role' => 'owner',
+            'status' => 'active',
+            'joined_at' => now()
+        ]);
+
         $participantUser = User::factory()->create([
             'name' => 'Ticket Buyer',
             'email' => 'participant@srawuna.test',
         ]);
         $participantUser->roles()->attach($participantRole);
 
-        // 3. Mock Data for Figma UI Testing
-        $this->call([
-            MockDataSeeder::class,
-        ]);
+        // 3. Mock Data for Figma UI Testing (Removed to allow manual input)
+        // $this->call([
+        //     MockDataSeeder::class,
+        // ]);
     }
 }
