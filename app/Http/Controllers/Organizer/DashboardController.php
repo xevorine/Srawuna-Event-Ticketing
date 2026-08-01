@@ -22,8 +22,21 @@ class DashboardController extends Controller
             abort(403, 'Anda belum memiliki organisasi.');
         }
 
-        // Get organization's event IDs
+        $filters = $request->only(['event_id', 'time_range']);
+        $selectedEventId = $filters['event_id'] ?? 'all';
+        $timeRange = $filters['time_range'] ?? '30days';
+
         $eventIds = Event::where('organization_id', $organization->id)->pluck('id');
+        $allEvents = Event::where('organization_id', $organization->id)->select('id', 'title')->get();
+
+        $filteredEventIds = $selectedEventId !== 'all' ? [$selectedEventId] : $eventIds;
+
+        $startDate = match ($timeRange) {
+            'today' => Carbon::now()->startOfDay(),
+            '7days' => Carbon::now()->subDays(6)->startOfDay(),
+            '90days' => Carbon::now()->subDays(89)->startOfDay(),
+            default => Carbon::now()->subDays(29)->startOfDay(),
+        };
 
         if ($eventIds->isEmpty()) {
             return Inertia::render('Organizer/Dashboard', [
@@ -39,18 +52,21 @@ class DashboardController extends Controller
                 'upcomingEvents' => [],
                 'recentOrders' => [],
                 'salesChart' => [],
+                'filters' => ['event_id' => $selectedEventId, 'time_range' => $timeRange],
+                'eventsList' => [],
             ]);
         }
 
         // --- KPI Metrics ---
-        // Gross sales is sum(total_amount) where status is paid or refunded
-        $orderStats = Order::whereIn('event_id', $eventIds)
+        $orderStats = Order::whereIn('event_id', $filteredEventIds)
             ->whereIn('status', ['paid', 'refunded'])
+            ->where('updated_at', '>=', $startDate)
             ->selectRaw('
                 SUM(total_amount) as gross_sales,
                 SUM(ticket_refund_total) as ticket_refund,
                 SUM(participant_fee_refund_total) as fee_refund,
-                SUM(commission_reversal_total) as commission_reversal
+                SUM(commission_reversal_total) as commission_reversal,
+                SUM((SELECT count(*) FROM tickets WHERE tickets.order_id = orders.id)) as tickets_sold
             ')
             ->first();
 
@@ -58,32 +74,28 @@ class DashboardController extends Controller
         $ticketRefunds = (int) ($orderStats->ticket_refund ?? 0);
         $feeRefunds = (int) ($orderStats->fee_refund ?? 0);
         $commissionReversal = (int) ($orderStats->commission_reversal ?? 0);
+        $ticketsSold = (int) ($orderStats->tickets_sold ?? 0);
 
         $commissionRate = $organization->effective_commission_rate_bps;
         $platformCommission = (int) (($grossSales * $commissionRate) / 10000);
 
         $customerRefunds = $ticketRefunds + $feeRefunds;
-
-        // Organizer Net = Gross - Platform Commission - Customer Refunds + Commission Reversals
         $organizerNet = $grossSales - $platformCommission - $customerRefunds + $commissionReversal;
-
-        // Actual platform commission taken from the organizer
         $platformCommissionNet = $platformCommission - $commissionReversal;
 
         // --- Ticket Metrics ---
-        $ticketTypes = TicketType::whereIn('event_id', $eventIds)
-            ->selectRaw('
-                SUM(sold_quantity) as sold,
-                SUM(capacity - sold_quantity - reserved_quantity) as available
-            ')
+        // Capacity is always total
+        $ticketTypes = TicketType::whereIn('event_id', $filteredEventIds)
+            ->selectRaw('SUM(capacity) as total_capacity, SUM(capacity - sold_quantity - reserved_quantity) as available')
             ->first();
 
-        $ticketsSold = (int) ($ticketTypes->sold ?? 0);
         $ticketsAvailable = (int) ($ticketTypes->available ?? 0);
 
-        $ticketsAttended = Ticket::whereHas('ticketType', function ($query) use ($eventIds) {
-            $query->whereIn('event_id', $eventIds);
-        })->where('status', 'checked_in')->count();
+        $ticketsAttended = Ticket::whereHas('ticketType', function ($query) use ($filteredEventIds) {
+            $query->whereIn('event_id', $filteredEventIds);
+        })->where('status', 'checked_in')
+          ->where('updated_at', '>=', $startDate)
+          ->count();
 
         // --- Upcoming Events (Next 14 Days) ---
         $upcomingEvents = Event::where('organization_id', $organization->id)
@@ -93,28 +105,34 @@ class DashboardController extends Controller
             ->get();
 
         // --- Recent Orders ---
-        $recentOrders = Order::whereIn('event_id', $eventIds)
+        $recentOrders = Order::whereIn('event_id', $filteredEventIds)
             ->whereIn('status', ['paid', 'refunded'])
+            ->where('updated_at', '>=', $startDate)
             ->with(['event:id,public_id,title'])
             ->orderBy('updated_at', 'desc')
             ->take(5)
             ->get();
 
-        // --- Sales Chart (Last 30 days) ---
-        $thirtyDaysAgo = Carbon::now()->subDays(29)->startOfDay();
+        // --- Sales Chart ---
+        // We adjust chart depending on time range
+        $days = match ($timeRange) {
+            'today' => 1,
+            '7days' => 7,
+            '90days' => 90,
+            default => 30,
+        };
 
-        $salesByDay = Order::whereIn('event_id', $eventIds)
+        $salesByDay = Order::whereIn('event_id', $filteredEventIds)
             ->whereIn('status', ['paid', 'refunded'])
-            ->where('updated_at', '>=', $thirtyDaysAgo)
+            ->where('updated_at', '>=', $startDate)
             ->selectRaw('DATE(updated_at) as date, SUM(total_amount) as total')
             ->groupBy(DB::raw('DATE(updated_at)'))
             ->orderBy('date', 'asc')
             ->get();
 
-        // Fill missing days
         $salesChart = [];
-        for ($i = 0; $i < 30; $i++) {
-            $date = Carbon::now()->subDays(29 - $i)->format('Y-m-d');
+        for ($i = 0; $i < $days; $i++) {
+            $date = Carbon::now()->subDays($days - 1 - $i)->format('Y-m-d');
             $salesChart[$date] = 0;
         }
 
@@ -137,6 +155,8 @@ class DashboardController extends Controller
             'salesChart' => collect($salesChart)->map(function ($total, $date) {
                 return ['date' => $date, 'total' => $total];
             })->values(),
+            'filters' => ['event_id' => $selectedEventId, 'time_range' => $timeRange],
+            'eventsList' => $allEvents,
         ]);
     }
 }

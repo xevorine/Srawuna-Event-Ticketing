@@ -1,5 +1,5 @@
 <script setup>
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { AlertCircle } from 'lucide-vue-next';
 import OrgLayout from '@/Layouts/OrgLayout.vue';
 import Card from '@/Components/ui/Card.vue';
@@ -13,9 +13,15 @@ const props = defineProps({
   recentOrders: Array,
   salesChart: Array,
   upcomingEvents: Array,
+  filters: Object,
+  eventsList: Array,
 });
 
 const formatNumber = (num) => new Intl.NumberFormat('id-ID').format(num);
+
+const onFilterChange = (key, event) => {
+    router.get('/organizer/dashboard', { ...props.filters, [key]: event.target.value }, { preserveState: true });
+};
 </script>
 
 <template>
@@ -33,11 +39,15 @@ const formatNumber = (num) => new Intl.NumberFormat('id-ID').format(num);
 
         <!-- Filters -->
         <div class="flex items-center gap-3">
-            <select class="text-sm border border-border rounded-lg px-3 py-1.5 bg-white text-ink-950 focus:outline-brand-700">
-                <option>Semua Event</option>
+            <select :value="filters.event_id" @change="e => onFilterChange('event_id', e)" class="text-sm border border-border rounded-lg px-3 py-1.5 bg-white text-ink-950 focus:outline-brand-700">
+                <option value="all">Semua Event</option>
+                <option v-for="event in eventsList" :key="event.id" :value="event.id">{{ event.title }}</option>
             </select>
-            <select class="text-sm border border-border rounded-lg px-3 py-1.5 bg-white text-ink-950 focus:outline-brand-700">
-                <option>30 Hari Terakhir</option>
+            <select :value="filters.time_range" @change="e => onFilterChange('time_range', e)" class="text-sm border border-border rounded-lg px-3 py-1.5 bg-white text-ink-950 focus:outline-brand-700">
+                <option value="today">Hari ini</option>
+                <option value="7days">7 Hari Terakhir</option>
+                <option value="30days">30 Hari Terakhir</option>
+                <option value="90days">90 Hari Terakhir</option>
             </select>
         </div>
 
