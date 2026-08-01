@@ -17,6 +17,9 @@ class CreateEvent
         $data['slug'] = Str::slug($data['title']).'-'.strtolower(Str::random(6));
         $data['status'] = EventStatus::Draft->value;
         $data['format'] = $data['format'] ?? EventFormat::Offline->value;
+        $data['timezone'] = $data['timezone'] ?? 'Asia/Jakarta';
+        $data['starts_at'] = $data['starts_at'] ?? now()->addDays(7);
+        $data['ends_at'] = $data['ends_at'] ?? now()->addDays(7)->addHours(2);
         $data['created_by'] = $creatorId;
 
         return Event::create($data);
