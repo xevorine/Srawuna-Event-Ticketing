@@ -4,8 +4,8 @@ import OrgLayout from '@/Layouts/OrgLayout.vue';
 import Card from '@/Components/ui/Card.vue';
 import Input from '@/Components/ui/Input.vue';
 import Button from '@/Components/ui/Button.vue';
-import Label from '@/Components/ui/Label.vue';
-import InputError from '@/Components/ui/InputError.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import InputError from '@/Components/InputError.vue';
 
 defineOptions({ layout: OrgLayout });
 
@@ -39,14 +39,14 @@ const submit = () => {
             <form @submit.prevent="submit" class="space-y-5">
                 <!-- Name -->
                 <div>
-                    <Label for="name" required>Nama Organisasi</Label>
+                    <InputLabel for="name" required>Nama Organisasi</InputLabel>
                     <Input id="name" type="text" v-model="form.name" class="mt-1 block w-full" required />
                     <InputError class="mt-2" :message="form.errors.name" />
                 </div>
 
                 <!-- Slug -->
                 <div>
-                    <Label for="slug" required>Slug URL</Label>
+                    <InputLabel for="slug" required>Slug URL</InputLabel>
                     <Input id="slug" type="text" v-model="form.slug" class="mt-1 block w-full" required />
                     <p class="mt-1 text-sm text-ink-500">Slug digunakan untuk tautan halaman organisasi Anda.</p>
                     <InputError class="mt-2" :message="form.errors.slug" />
@@ -54,21 +54,21 @@ const submit = () => {
 
                 <!-- Legal Name -->
                 <div>
-                    <Label for="legal_name">Nama Legal / Perusahaan</Label>
+                    <InputLabel for="legal_name">Nama Legal / Perusahaan</InputLabel>
                     <Input id="legal_name" type="text" v-model="form.legal_name" class="mt-1 block w-full" />
                     <InputError class="mt-2" :message="form.errors.legal_name" />
                 </div>
 
                 <!-- Email -->
                 <div>
-                    <Label for="email" required>Alamat Email</Label>
+                    <InputLabel for="email" required>Alamat Email</InputLabel>
                     <Input id="email" type="email" v-model="form.email" class="mt-1 block w-full" required />
                     <InputError class="mt-2" :message="form.errors.email" />
                 </div>
 
                 <!-- Phone -->
                 <div>
-                    <Label for="phone">Nomor Telepon</Label>
+                    <InputLabel for="phone">Nomor Telepon</InputLabel>
                     <Input id="phone" type="text" v-model="form.phone" class="mt-1 block w-full" />
                     <InputError class="mt-2" :message="form.errors.phone" />
                 </div>
