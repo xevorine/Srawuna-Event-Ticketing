@@ -125,4 +125,18 @@ class EventController extends Controller
             return back()->withErrors($e->errors());
         }
     }
+
+    public function destroy(Request $request, Event $event)
+    {
+        Gate::authorize('update', $event);
+
+        if ($event->orders()->where('status', 'Paid')->exists()) {
+            return back()->with('error', 'Tidak dapat menghapus event yang sudah memiliki pesanan dibayar.');
+        }
+
+        $event->delete();
+
+        return redirect()->route('organizer.events.index')
+            ->with('success', 'Event berhasil dihapus.');
+    }
 }

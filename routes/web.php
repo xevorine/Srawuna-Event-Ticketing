@@ -52,6 +52,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/events', [EventController::class, 'store'])->name('events.store');
         Route::get('/events/{event:public_id}/edit', [EventController::class, 'edit'])->name('events.edit');
         Route::put('/events/{event:public_id}', [EventController::class, 'update'])->name('events.update');
+        Route::delete('/events/{event:public_id}', [EventController::class, 'destroy'])->name('events.destroy');
         Route::post('/events/{event:public_id}/submit', [EventController::class, 'submit'])->name('events.submit');
 
         Route::get('/events/{event:public_id}/operations', [EventOperationsController::class, 'show'])->name('events.operations');

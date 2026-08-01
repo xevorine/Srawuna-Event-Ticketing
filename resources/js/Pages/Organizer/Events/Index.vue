@@ -1,6 +1,6 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
-import { Plus, MoreHorizontal, Search } from 'lucide-vue-next';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Plus, MoreHorizontal, Search, Trash2 } from 'lucide-vue-next';
 import OrgLayout from '@/Layouts/OrgLayout.vue';
 import StatusBadge from '@/Components/ui/StatusBadge.vue';
 import MoneyDisplay from '@/Components/ui/MoneyDisplay.vue';
@@ -15,6 +15,12 @@ const props = defineProps({
 
 const getCapacity = (e) => e.ticket_types_sum_capacity || 0;
 const getSold = (e) => e.ticket_types_sum_sold_quantity || 0;
+
+const deleteEvent = (publicId) => {
+    if (confirm('Apakah Anda yakin ingin menghapus event ini?')) {
+        router.delete(`/organizer/events/${publicId}`);
+    }
+};
 </script>
 
 <template>
@@ -79,7 +85,7 @@ const getSold = (e) => e.ticket_types_sum_sold_quantity || 0;
                         <td class="px-5 py-3">
                             <div class="flex items-center gap-2">
                                 <Link :href="`/organizer/events/${e.public_id}/edit`" class="text-xs text-brand-700 hover:underline">Detail</Link>
-                                <button class="text-gray-400 hover:text-ink-950"><MoreHorizontal :size="15" /></button>
+                                <button @click="deleteEvent(e.public_id)" class="text-gray-400 hover:text-danger" title="Hapus Event"><Trash2 :size="15" /></button>
                             </div>
                         </td>
                     </tr>
