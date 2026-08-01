@@ -49,7 +49,7 @@ const openEditModal = (ticket: any) => {
     form.name = ticket.name;
     form.description = ticket.description || '';
     form.price = ticket.price;
-    form.quota = ticket.quota;
+    form.quota = ticket.capacity;
     form.clearErrors();
     showEditModal.value = true;
 };
@@ -104,7 +104,7 @@ const deleteTicketType = (id: number) => {
                         <MoneyDisplay :amount="ticket.price" />
                     </td>
                     <td>
-                        {{ ticket.quota }}
+                        {{ ticket.capacity }}
                         <span class="text-xs text-ink-700 ml-1">(Terjual: {{ ticket.sold_quantity }})</span>
                     </td>
                     <td class="text-right space-x-2">
