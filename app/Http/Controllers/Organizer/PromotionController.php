@@ -10,7 +10,7 @@ class PromotionController extends Controller
     public function store(Request $request, string $public_id)
     {
         $event = \App\Models\Event::where('public_id', $public_id)->firstOrFail();
-        abort_if(!$request->user()->canManageEvent($event), 403);
+        \Illuminate\Support\Facades\Gate::authorize('update', $event);
 
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('promotions')->where('event_id', $event->id)],
@@ -30,7 +30,7 @@ class PromotionController extends Controller
     public function update(Request $request, string $public_id, \App\Models\Promotion $promotion)
     {
         $event = \App\Models\Event::where('public_id', $public_id)->firstOrFail();
-        abort_if(!$request->user()->canManageEvent($event), 403);
+        \Illuminate\Support\Facades\Gate::authorize('update', $event);
         abort_if($promotion->event_id !== $event->id, 404);
 
         $validated = $request->validate([
@@ -51,7 +51,7 @@ class PromotionController extends Controller
     public function destroy(Request $request, string $public_id, \App\Models\Promotion $promotion)
     {
         $event = \App\Models\Event::where('public_id', $public_id)->firstOrFail();
-        abort_if(!$request->user()->canManageEvent($event), 403);
+        \Illuminate\Support\Facades\Gate::authorize('update', $event);
         abort_if($promotion->event_id !== $event->id, 404);
 
         if ($promotion->times_used > 0) {
