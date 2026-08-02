@@ -5,7 +5,7 @@ Alur utamanya mencakup pembuatan event, reservation kuota, pembayaran via Midtra
 penerbitan tiket QR, check-in realtime, dashboard penjualan, dan export laporan.
 
 > Status saat ini: aplikasi aktif dalam pengembangan. Core features sudah berjalan.
-> Versi: 1.3.0.
+> Versi: 1.3.1.
 
 ## Fitur Utama
 
@@ -38,16 +38,16 @@ berjalan.
 
 ## Stack Aktual
 
-- **Backend:** Laravel 11, PHP 8.3+
+- **Backend:** Laravel 13, PHP 8.3+
 - **Frontend:** Inertia.js, Vue 3, TypeScript, Vite
 - **UI:** Tailwind CSS
-- **Database:** PostgreSQL 16+
-- **Queue & Cache:** Redis
-- **Realtime:** Laravel Reverb
-- **File Storage:** S3-compatible private storage
-- **Payment:** Midtrans Snap (Sandbox) + Mock Adapter (development lokal)
-- **Email:** Laravel Mail + transactional email provider
-- **Export:** Laravel Excel + PDF renderer
+- **Database:** PostgreSQL (runtime lokal aktif)
+- **Queue, Cache, Session:** database driver (runtime lokal aktif); Redis tersedia sebagai target production
+- **Realtime:** log driver (runtime lokal aktif); Laravel Reverb tersedia sebagai target production
+- **File Storage:** local saat development; S3-compatible private storage menjadi target production
+- **Payment:** Midtrans Snap Sandbox + `MockGatewayAdapter`; fokus awal QRIS
+- **Email:** log driver saat development; transactional provider diperlukan untuk production
+- **Export:** Laravel Excel + Dompdf
 
 ## Dokumentasi
 
@@ -56,6 +56,7 @@ berjalan.
 - [Product Design](./docs/Design.md)
 - [Business Rules](./docs/Rules.md)
 - [Database Schema](./docs/Schema.md)
+- [Pengujian dan Status API](./docs/Testing.md)
 - [Branch and Pull Request Strategy](./docs/Branching.md)
 
 Nama file di atas adalah nama kanonis dan sengaja tidak memakai akhiran `(1)`.
@@ -80,7 +81,7 @@ blueprint terbaru.
 `main` hanya memuat perubahan yang sudah siap. Setiap fitur, perbaikan, dokumentasi,
 atau pekerjaan teknis dibuat pada branch terpisah dan masuk melalui pull request.
 Peta branch, dependency, serta aturan merge tersedia di
-[Branching.md](./Branching.md).
+[Branching.md](./docs/Branching.md).
 
 ## Menjalankan Lokal
 
@@ -106,7 +107,8 @@ php artisan key:generate
 
 # 4. Atur koneksi database dan Midtrans di .env
 # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
-# MIDTRANS_SERVER_KEY, MIDTRANS_CLIENT_KEY
+# PAYMENT_GATEWAY, MIDTRANS_SERVER_KEY, MIDTRANS_CLIENT_KEY
+# MIDTRANS_IS_PRODUCTION=false untuk Sandbox
 
 # 5. Jalankan migrasi dan seeder
 php artisan migrate --seed
@@ -121,9 +123,12 @@ php artisan serve
 ### Development dengan Mock Payment
 Untuk menguji alur pembayaran tanpa koneksi ke Midtrans, set di `.env`:
 ```env
-MIDTRANS_MOCK=true
+PAYMENT_GATEWAY=mock
 ```
-Ini mengaktifkan `MockGatewayAdapter` yang mensimulasikan UI pembayaran secara lokal.
+Ini mengaktifkan `MockGatewayAdapter` dan mencegah request eksternal ke Midtrans.
+Untuk Sandbox, gunakan `PAYMENT_GATEWAY=midtrans` bersama server/client key Sandbox.
+Test suite selalu memaksa adapter `mock`, sehingga automated test tidak memakai network
+atau membuat transaksi/refund pada akun Midtrans.
 
 ### Menguji Webhook Midtrans
 Gunakan tunneling seperti Cloudflare Tunnel untuk mengekspos localhost:
@@ -131,7 +136,21 @@ Gunakan tunneling seperti Cloudflare Tunnel untuk mengekspos localhost:
 cloudflared tunnel --url http://127.0.0.1:8000
 ```
 Masukkan URL yang dihasilkan ke Midtrans Sandbox → Settings → Payment → Notification URL
-(format: `https://<tunnel-url>/webhooks/midtrans`).
+(format: `https://<tunnel-url>/api/webhooks/payment`).
+
+## Status Validasi
+
+Snapshot lokal pada 2 Agustus 2026:
+
+- 112 route terdaftar: 33 API route dan 32 route dilindungi Laravel Sanctum.
+- Webhook payment publik dilindungi rate limiter `webhook`.
+- 28 migration berhasil dijalankan pada database development.
+- `php artisan test`: **93 test lulus, 273 assertion**.
+- Test menggunakan SQLite in-memory dan `MockGatewayAdapter`; hasil ini bukan bukti
+  keberhasilan koneksi live ke Midtrans Sandbox.
+
+Detail coverage, isolasi Midtrans, dan cara memperbarui metrik tersedia di
+[docs/Testing.md](./docs/Testing.md).
 
 ## Roadmap Build
 

@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('audit_logs', function (Blueprint $table) {
+            $table->dropIndex(['user_id']);
             $table->dropColumn(['user_id', 'subject_id']);
         });
 
@@ -27,6 +28,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('audit_logs', function (Blueprint $table) {
+            $table->dropIndex(['user_id']);
+            $table->dropIndex(['subject_id']);
             $table->dropColumn(['user_id', 'subject_id']);
         });
 

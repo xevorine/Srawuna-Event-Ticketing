@@ -2,11 +2,11 @@
 
 ## Metadata
 
-- Versi: 1.3.0
+- Versi: 1.3.1
 - Diperbarui: 2 Agustus 2026
 - Pola utama: Laravel modular monolith
-- Catatan revisi: payment integration Midtrans Snap, provider_order_id, mock adapter,
-  webhook signature validation, callback URL fixes, TS build fixes
+- Catatan revisi: sinkronisasi stack runtime, kontrak adapter Midtrans/Mock,
+  isolasi payment pada test, dan snapshot hasil automated test
 
 Kebutuhan produk berada di [Prd.md](./Prd.md), aturan state di
 [Rules.md](./Rules.md), dan constraint data di [Schema.md](./Schema.md).
@@ -32,18 +32,18 @@ jika beban atau ownership tim nanti membenarkannya.
 
 | Area | Pilihan |
 |---|---|
-| Backend | Laravel 11, PHP 8.3+ |
+| Backend | Laravel 13, PHP 8.3+ |
 | Runtime | PHP 8.3+ |
 | Frontend | Inertia.js, Vue 3, TypeScript |
 | UI | Tailwind CSS |
-| Database | PostgreSQL 16+ |
-| Queue dan cache | Redis |
-| Realtime | Laravel Reverb |
-| File | S3-compatible private storage |
-| Payment | Midtrans Snap (Sandbox) + MockGatewayAdapter (lokal) |
-| Email | Laravel Mail dan transactional email provider |
-| Export | Laravel Excel dan PDF renderer |
-| Test | Pest/PHPUnit dan browser test |
+| Database | PostgreSQL aktif; SQLite in-memory untuk test |
+| Queue, cache, session | Database driver aktif; Redis target production |
+| Realtime | Log driver aktif; Laravel Reverb target production |
+| File | Local aktif; S3-compatible private storage target production |
+| Payment | Midtrans Snap Sandbox + `MockGatewayAdapter`; fokus awal QRIS |
+| Email | Log driver aktif; transactional provider target production |
+| Export | Laravel Excel dan Dompdf |
+| Test | PHPUnit 12; browser test masih target |
 
 Versi dependency dikunci di lock file ketika implementasi dimulai.
 
@@ -269,27 +269,30 @@ policy admin, validation 0 sampai 10000 bps, dan audit log.
 Contract internal:
 
 ```php
-interface PaymentGateway
+interface PaymentGatewayContract
 {
-    public function createSession(PaymentRequest $request): PaymentSession;
-    public function verifyWebhook(
-        array $headers,
-        string $payload
-    ): VerifiedWebhook;
-    public function getStatus(string $providerReference): PaymentStatus;
-    public function refund(RefundRequest $request): RefundResult;
+    public function createTransaction(Order $order): array;
+    public function verifyTransaction(string $transactionId): array;
+    public function refund(
+        string $transactionId,
+        int $amount,
+        string $idempotencyKey
+    ): array;
 }
 ```
 
-Implementasi awal:
+Implementasi aktif:
 
-- `DummyPaymentGateway`: local/test/demo, menghasilkan payment session dan signed
-  test callback melalui jalur webhook normal.
-- `MidtransPaymentGateway` atau `XenditPaymentGateway`: sandbox provider.
+- `MockGatewayAdapter`: local/test/demo tanpa network eksternal.
+- `MidtransGatewayAdapter`: Midtrans Snap Sandbox atau production berdasarkan config.
+- `PaymentServiceProvider`: memilih adapter melalui `services.payment_gateway` yang
+  bersumber dari `PAYMENT_GATEWAY`; test memaksa nilainya menjadi `mock`.
 
-Dummy adapter tidak boleh mengubah order langsung. Ia harus melewati
-`HandlePaymentWebhook`, sehingga demo membuktikan bahwa domain benar-benar tidak
-bergantung pada provider.
+`MidtransGatewayAdapter` membuat transaksi Snap dan mendukung refund penuh. Fokus
+produk awal adalah QRIS, tetapi daftar metode pembayaran Snap belum dibatasi secara
+eksplisit di payload adapter. Webhook publik memverifikasi `signature_key` dengan
+SHA-512 dari `order_id + status_code + gross_amount + server_key`, lalu meneruskan
+settlement ke `HandleWebhook`.
 
 ## 11. Webhook Payment
 
@@ -452,6 +455,12 @@ Log terstruktur memuat request ID dan public ID resource yang relevan. Metric mi
 
 ## 19. Testing
 
+Snapshot verifikasi 2 Agustus 2026: `php artisan test` menyelesaikan **93 test dan
+273 assertion tanpa kegagalan**. Suite memakai SQLite in-memory dan
+`MockGatewayAdapter`, sehingga tidak mengirim request ke Midtrans Sandbox. Daftar di
+bawah mencampur coverage aktif dan target penguatan berikutnya; concurrency dan
+browser test penuh belum boleh dianggap selesai hanya dari snapshot tersebut.
+
 ### Unit
 
 - Money dan commission calculation.
@@ -539,7 +548,7 @@ penjualan tetap benar dengan refetch, jadi channel-nya bisa menunggu.
 
 ## 22. Open Questions
 
-- Provider sandbox pertama: Midtrans atau Xendit?
 - Apakah participant fee akan diaktifkan pada MVP?
+- Kapan Snap perlu dibatasi eksplisit ke QRIS saja, bukan mengikuti metode aktif di dashboard Midtrans?
 - Kapan reusable venue lebih bernilai daripada event snapshot?
 - Apakah payout manual perlu ditambahkan setelah laporan organizer net stabil?
