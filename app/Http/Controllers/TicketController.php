@@ -76,7 +76,7 @@ class TicketController extends Controller
         return [
             'public_id' => $ticket->public_id,
             'ticket_code' => $ticket->ticket_code,
-            'status' => $ticket->status,
+            'status' => $ticket->status?->value ?? $ticket->status,
             'attendee_name' => $ticket->attendee_name,
             'attendee_email' => $ticket->attendee_email,
             'unit_sequence' => $ticket->unit_sequence,

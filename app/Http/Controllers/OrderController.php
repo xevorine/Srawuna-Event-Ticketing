@@ -29,15 +29,22 @@ class OrderController extends Controller
      */
     public function show(Request $request, Order $order): Response
     {
-        // Simple authorization for MVP (can be moved to Policy)
         if ($order->user_id !== $request->user()->id) {
             abort(403);
         }
 
         $order->load(['event', 'items.ticketType', 'attendees']);
 
+        $latestAttempt = $order->paymentAttempts()
+            ->where('status', 'pending')
+            ->latest()
+            ->first();
+
+        $snapToken = $latestAttempt?->payload['snap_token'] ?? session('snap_token');
+
         return Inertia::render('Orders/Show', [
             'order' => $order,
+            'snapToken' => $snapToken,
         ]);
     }
 }

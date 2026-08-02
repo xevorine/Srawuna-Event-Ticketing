@@ -27,9 +27,9 @@ class OrderPendingNotification extends Notification implements ShouldQueue
         $amount = number_format($this->order->total_amount, 0, ',', '.');
 
         return (new MailMessage)
-            ->subject('Selesaikan Pembayaran Anda - '.$this->order->event->name)
+            ->subject('Selesaikan Pembayaran Anda - '.$this->order->event->title)
             ->greeting('Halo, '.$notifiable->name.'!')
-            ->line('Anda memiliki tagihan sebesar Rp'.$amount.' yang menunggu pembayaran untuk acara "'.$this->order->event->name.'".')
+            ->line('Anda memiliki tagihan sebesar Rp'.$amount.' yang menunggu pembayaran untuk acara "'.$this->order->event->title.'".')
             ->line('Silakan selesaikan pembayaran Anda sebelum '.$this->order->expires_at->format('d M Y, H:i').' WIB.')
             ->action('Bayar Sekarang', url('/checkout/'.$this->order->public_id))
             ->line('Terima kasih telah menggunakan Srawuna!');

@@ -119,9 +119,14 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google/callback', [\App\Http\Controllers\Auth\SocialiteController::class, 'callback'])->name('google.callback');
 });
 
-// Public Event Catalog
-Route::get('/', [\App\Http\Controllers\EventCatalogController::class, 'index'])->name('events');
-Route::get('/events/{event:slug}', [\App\Http\Controllers\EventCatalogController::class, 'show'])->name('events.detail');
+// Midtrans Webhook
+Route::post('/webhooks/midtrans', [App\Http\Controllers\MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
+
+// Mock Payment (Development Only)
+Route::get('/mock-payment/{transactionId}', [App\Http\Controllers\MockPaymentController::class, 'show'])->name('mock-payment.show');
+Route::post('/mock-payment/{transactionId}/confirm', [App\Http\Controllers\MockPaymentController::class, 'confirm'])->name('mock-payment.confirm');
+
+// End of routes
 
 // End of routes
 

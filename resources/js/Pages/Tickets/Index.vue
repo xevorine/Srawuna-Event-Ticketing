@@ -7,7 +7,10 @@ import { MapPin, Calendar, Clock, Ticket as TicketIcon } from 'lucide-vue-next';
 defineOptions({ layout: ParticipantLayout });
 
 const props = defineProps({
-    tickets: Array,
+    tickets: {
+        type: Array,
+        default: () => []
+    },
 });
 
 const activeTab = ref('upcoming');

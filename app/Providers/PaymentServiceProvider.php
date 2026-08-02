@@ -14,7 +14,7 @@ class PaymentServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PaymentGatewayContract::class, function ($app) {
-            if (config('services.midtrans.server_key')) {
+            if (env('PAYMENT_GATEWAY') === 'midtrans' && config('services.midtrans.server_key')) {
                 return new \App\Services\Payments\MidtransGatewayAdapter;
             }
             return new MockGatewayAdapter;

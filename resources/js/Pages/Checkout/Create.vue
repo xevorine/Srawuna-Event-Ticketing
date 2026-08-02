@@ -44,7 +44,8 @@ const formTickets = props.cart.map(item => {
 
 const form = useForm({
     tickets: formTickets,
-    promotion_code: ''
+    promotion_code: '',
+    error: ''
 });
 
 const promoCodeInput = ref('');
@@ -283,11 +284,11 @@ const removePromo = () => {
                                     class="w-full justify-center py-3 text-lg" 
                                     :class="{ 'opacity-25': form.processing }" 
                                     :disabled="form.processing"
-                                    form="checkout-form"
-                                    type="submit"
+                                    @click="submit"
                                 >
                                     Bayar Sekarang
                                 </PrimaryButton>
+                                <InputError class="mt-2 text-center" :message="form.errors.tickets || form.errors.error" />
                                 <p class="text-xs text-center text-ink-500 mt-4">
                                     Dengan menekan tombol di atas, Anda menyetujui Syarat dan Ketentuan yang berlaku.
                                 </p>

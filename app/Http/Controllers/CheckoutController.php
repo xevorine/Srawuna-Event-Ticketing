@@ -91,7 +91,8 @@ class CheckoutController extends Controller
         } catch (\InvalidArgumentException $e) {
             return back()->withErrors(['tickets' => $e->getMessage()]);
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Terjadi kesalahan saat memproses pesanan.']);
+            \Illuminate\Support\Facades\Log::error('Checkout error: '.$e->getMessage(), ['exception' => $e]);
+            return back()->withErrors(['tickets' => 'Terjadi kesalahan saat memproses pesanan: '.$e->getMessage()]);
         }
     }
 

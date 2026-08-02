@@ -6,7 +6,10 @@ import { ShoppingBag, ChevronRight } from 'lucide-vue-next';
 defineOptions({ layout: ParticipantLayout });
 
 const props = defineProps({
-    orders: Array,
+    orders: {
+        type: Array,
+        default: () => []
+    }
 });
 
 const formatDate = (dateString) => {

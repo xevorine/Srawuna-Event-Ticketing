@@ -5,76 +5,55 @@ namespace App\Services\Payments;
 use App\Contracts\PaymentGatewayContract;
 use App\Models\Order;
 use Exception;
-use Illuminate\Support\Facades\Http;
+use Midtrans\Config;
+use Midtrans\Snap;
 
 class MidtransGatewayAdapter implements PaymentGatewayContract
 {
-    private string $serverKey;
-    private bool $isProduction;
-
     public function __construct()
     {
-        $this->serverKey = config('services.midtrans.server_key');
-        $this->isProduction = config('services.midtrans.is_production', false);
-    }
-
-    private function getBaseUrl(string $type = 'snap'): string
-    {
-        $subdomain = $this->isProduction ? 'app' : 'app.sandbox';
-        if ($type === 'core') {
-            $subdomain = $this->isProduction ? 'api' : 'api.sandbox';
-        }
-
-        return "https://{$subdomain}.midtrans.com";
+        Config::$serverKey = config('services.midtrans.server_key');
+        Config::$isProduction = (bool) config('services.midtrans.is_production', false);
+        Config::$isSanitized = true;
+        Config::$is3ds = true;
     }
 
     public function createTransaction(Order $order): array
     {
-        $url = $this->getBaseUrl('snap').'/snap/v1/transactions';
-
-        $payload = [
+        $params = [
             'transaction_details' => [
-                'order_id' => $order->order_number, // Unique for Midtrans
-                'gross_amount' => $order->total_amount,
+                'order_id' => $order->public_id,
+                'gross_amount' => (int) $order->total_amount,
             ],
             'customer_details' => [
-                'first_name' => $order->buyer_name,
-                'email' => $order->buyer_email,
-                'phone' => $order->buyer_phone,
+                'first_name' => $order->user->name ?? 'Participant',
+                'email' => $order->user->email ?? 'participant@srawuna.test',
             ],
-            'enabled_payments' => ['gopay', 'shopeepay', 'other_qris'], // Only QRIS as requested
+            'expiry' => [
+                'start_time' => now()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s O'),
+                'duration' => 15,
+                'unit' => 'minutes',
+            ],
+            'callbacks' => [
+                'finish' => route('orders.show', $order->public_id),
+            ],
         ];
 
-        $response = Http::withBasicAuth($this->serverKey, '')
-            ->post($url, $payload);
-
-        if (! $response->successful()) {
-            throw new Exception('Failed to create Midtrans transaction: '.$response->body());
-        }
-
-        $data = $response->json();
+        $transaction = Snap::createTransaction($params);
 
         return [
-            'payment_url' => $data['redirect_url'],
-            'transaction_id' => $order->order_number,
+            'snap_token' => $transaction->token,
+            'payment_url' => $transaction->redirect_url,
+            'transaction_id' => $order->public_id,
         ];
     }
 
     public function verifyTransaction(string $transactionId): array
     {
-        $url = $this->getBaseUrl('core')."/v2/{$transactionId}/status";
+        $status = \Midtrans\Transaction::status($transactionId);
+        $transactionStatus = $status->transaction_status ?? 'pending';
 
-        $response = Http::withBasicAuth($this->serverKey, '')
-            ->get($url);
-
-        if (! $response->successful()) {
-            throw new Exception('Failed to verify Midtrans transaction: '.$response->body());
-        }
-
-        $data = $response->json();
-        $status = $data['transaction_status'] ?? 'pending';
-
-        $mappedStatus = match ($status) {
+        $mappedStatus = match ($transactionStatus) {
             'settlement', 'capture' => 'success',
             'deny', 'cancel', 'expire' => 'failed',
             default => 'pending',
@@ -82,32 +61,23 @@ class MidtransGatewayAdapter implements PaymentGatewayContract
 
         return [
             'status' => $mappedStatus,
-            'payload' => $data,
+            'payload' => (array) $status,
         ];
     }
 
     public function refund(string $transactionId, int $amount, string $idempotencyKey): array
     {
-        $url = $this->getBaseUrl('core')."/v2/{$transactionId}/refund";
-
-        $payload = [
+        $params = [
+            'refund_key' => $idempotencyKey,
             'amount' => $amount,
             'reason' => 'Refund requested',
-            'refund_key' => $idempotencyKey,
         ];
 
-        $response = Http::withBasicAuth($this->serverKey, '')
-            ->post($url, $payload);
-
-        if (! $response->successful()) {
-            throw new Exception('Failed to refund Midtrans transaction: '.$response->body());
-        }
-
-        $data = $response->json();
+        $response = \Midtrans\Transaction::refund($transactionId, $params);
 
         return [
             'status' => 'success',
-            'provider_reference' => $data['refund_charge_id'] ?? null,
+            'provider_reference' => $response->refund_charge_id ?? null,
         ];
     }
 }

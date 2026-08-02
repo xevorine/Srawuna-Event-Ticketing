@@ -1,12 +1,31 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { onMounted } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
 import ParticipantLayout from '@/Layouts/ParticipantLayout.vue';
-import { ArrowLeft, Ticket as TicketIcon, Calendar, MapPin, ReceiptText } from 'lucide-vue-next';
+import { ArrowLeft, Ticket as TicketIcon, Calendar, MapPin, ReceiptText, CreditCard } from 'lucide-vue-next';
 
 defineOptions({ layout: ParticipantLayout });
 
 const props = defineProps({
     order: Object,
+    snapToken: String,
+});
+
+const payWithSnap = () => {
+    if (!props.snapToken || typeof window.snap === 'undefined') return;
+
+    window.snap.pay(props.snapToken, {
+        onSuccess: () => router.reload({ only: ['order'] }),
+        onPending: () => router.reload({ only: ['order'] }),
+        onError: () => router.reload({ only: ['order'] }),
+        onClose: () => console.log('Snap popup closed'),
+    });
+};
+
+onMounted(() => {
+    if (props.order.status === 'pending' && props.snapToken) {
+        payWithSnap();
+    }
 });
 
 const formatDate = (dateString) => {
@@ -116,10 +135,20 @@ const formatCurrency = (amount) => {
                     </div>
 
                     <!-- Action -->
-                    <div class="p-6 md:p-8 bg-gray-50 flex justify-center" v-if="order.status === 'paid'">
+                    <div class="p-6 md:p-8 bg-gray-50 flex justify-center" v-if="order.status === 'pending' && snapToken">
+                        <button 
+                            @click="payWithSnap"
+                            class="inline-flex justify-center items-center px-6 py-3 border border-transparent shadow-sm text-base font-medium rounded-md text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
+                        >
+                            <CreditCard class="w-5 h-5 mr-2" />
+                            Bayar Sekarang (Midtrans)
+                        </button>
+                    </div>
+
+                    <div class="p-6 md:p-8 bg-gray-50 flex justify-center" v-else-if="order.status === 'paid'">
                         <Link 
                             :href="route('tickets.index')" 
-                            class="inline-flex justify-center items-center px-6 py-3 border border-transparent shadow-sm text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            class="inline-flex justify-center items-center px-6 py-3 border border-transparent shadow-sm text-base font-medium rounded-md text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
                         >
                             <TicketIcon class="w-5 h-5 mr-2" />
                             Lihat Tiket Saya

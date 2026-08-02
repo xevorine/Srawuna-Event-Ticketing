@@ -14,6 +14,7 @@ class MockGatewayAdapter implements PaymentGatewayContract
         $transactionId = 'mock-'.Str::uuid()->toString();
 
         return [
+            'snap_token' => null,
             'payment_url' => url("/mock-payment/{$transactionId}"),
             'transaction_id' => $transactionId,
         ];
