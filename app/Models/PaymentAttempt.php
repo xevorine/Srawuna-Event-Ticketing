@@ -22,6 +22,7 @@ class PaymentAttempt extends Model
 
     protected $fillable = [
         'public_id',
+        'provider_order_id',
         'order_id',
         'gateway',
         'transaction_id',

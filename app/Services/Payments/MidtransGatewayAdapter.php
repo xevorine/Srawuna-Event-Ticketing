@@ -36,6 +36,8 @@ class MidtransGatewayAdapter implements PaymentGatewayContract
             ],
             'callbacks' => [
                 'finish' => route('orders.show', $order->public_id),
+                'error' => route('orders.show', $order->public_id),
+                'unfinish' => route('orders.show', $order->public_id),
             ],
         ];
 

@@ -27,7 +27,7 @@ class CreateOrder
             throw new InvalidArgumentException('Event is not published.');
         }
 
-        return DB::transaction(function () use ($user, $event, $tickets) {
+        return DB::transaction(function () use ($user, $event, $tickets, $promotionCode) {
             $totalAmount = 0;
             $currency = 'IDR';
 

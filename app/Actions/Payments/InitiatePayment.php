@@ -31,9 +31,11 @@ class InitiatePayment
             PaymentAttempt::create([
                 'order_id' => $order->id,
                 'gateway' => get_class($this->gateway), // e.g. MockGatewayAdapter
+                'provider_order_id' => $response['transaction_id'],
                 'transaction_id' => $response['transaction_id'],
                 'amount' => $order->total_amount,
                 'status' => PaymentAttempt::STATUS_PENDING,
+                'payload' => $response,
             ]);
 
             return [

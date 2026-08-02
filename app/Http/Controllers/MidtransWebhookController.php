@@ -35,13 +35,31 @@ class MidtransWebhookController extends Controller
         $transactionStatus = $payload['transaction_status'] ?? null;
         $fraudStatus = $payload['fraud_status'] ?? null;
 
-        // Find Order by public_id (which was passed as order_id)
-        $order = Order::where('public_id', $orderId)->with('items.ticketType')->first();
+        $orderIdStr = (string) $request->input('order_id');
 
-        if (!$order) {
-            Log::error('Order not found for Midtrans webhook', ['order_id' => $orderId]);
-            return response()->json(['message' => 'Order not found'], 404);
+        $query = PaymentAttempt::query()->where('provider_order_id', $orderIdStr);
+
+        // Hanya cari melalui primary key (atau public_id order) kalau formatnya benar-benar UUID
+        if (\Illuminate\Support\Str::isUuid($orderIdStr)) {
+            $query->orWhereHas('order', function ($q) use ($orderIdStr) {
+                $q->where('public_id', $orderIdStr);
+            });
         }
+
+        $paymentAttempt = $query->first();
+
+        if (! $paymentAttempt) {
+            Log::warning('Midtrans payment attempt not found', [
+                'order_id' => $orderIdStr,
+                'transaction_status' => $transactionStatus,
+            ]);
+
+            // Notifikasi pengujian Midtrans tetap perlu menerima HTTP 200
+            return response()->json(['message' => 'Notification accepted'], 200);
+        }
+
+        $order = Order::with('items.ticketType')->find($paymentAttempt->order_id);
+
 
         // Idempotency check: if order is already paid, return 200 OK
         if ($order->status === Order::STATUS_PAID) {
