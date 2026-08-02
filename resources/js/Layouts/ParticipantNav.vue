@@ -5,8 +5,8 @@ import { Ticket, ShoppingBag, User, Calendar } from 'lucide-vue-next';
 const page = usePage();
 
 const links = [
-    { href: '/events', label: 'Event', icon: Calendar },
-    { href: '/wallet', label: 'Tiket Saya', icon: Ticket },
+    { href: '/', label: 'Event', icon: Calendar },
+    { href: '/tickets', label: 'Tiket Saya', icon: Ticket },
     { href: '/orders', label: 'Pesanan', icon: ShoppingBag },
     { href: '/profile', label: 'Profil', icon: User },
 ];

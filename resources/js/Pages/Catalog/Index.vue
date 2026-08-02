@@ -38,6 +38,11 @@ const applyFilters = debounce(() => {
 watch([search, cat, city, sort], () => {
     applyFilters();
 });
+
+const getImageUrl = (path) => {
+    if (!path) return 'https://placehold.co/800x400/f3f4f6/9ca3af?text=No+Image';
+    return path.startsWith('http') ? path : `/storage/${path}`;
+};
 </script>
 
 <template>
@@ -102,11 +107,11 @@ watch([search, cat, city, sort], () => {
 
     <!-- Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <Link v-for="event in events.data" :key="event.id" :href="route('events.detail', event.slug)" 
+        <Link v-for="event in events.data" :key="event.id" :href="route('catalog.show', event.slug)" 
             class="group bg-white border border-border rounded-lg overflow-hidden hover:shadow-sm transition-shadow">
             <div class="aspect-[16/7] bg-canvas overflow-hidden">
                 <img
-                    :src="event.banner_path"
+                    :src="getImageUrl(event.banner_path)"
                     :alt="event.title"
                     class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                 />

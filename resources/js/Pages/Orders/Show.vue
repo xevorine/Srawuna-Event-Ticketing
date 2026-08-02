@@ -1,38 +1,15 @@
-<script setup lang="ts">
+<script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ParticipantLayout from '@/Layouts/ParticipantLayout.vue';
 import { ArrowLeft, Ticket as TicketIcon, Calendar, MapPin, ReceiptText } from 'lucide-vue-next';
 
-interface OrderItem {
-    id: number;
-    ticket_type: {
-        name: string;
-    };
-    quantity: number;
-    unit_price: number;
-    total_price: number;
-}
+defineOptions({ layout: ParticipantLayout });
 
-interface Order {
-    public_id: string;
-    status: string;
-    total_amount: number;
-    participant_fee: number;
-    created_at: string;
-    items: OrderItem[];
-    event: {
-        title: string;
-        starts_at: string;
-        venue_name: string;
-        city: string;
-    } | null;
-}
+const props = defineProps({
+    order: Object,
+});
 
-const props = defineProps<{
-    order: Order;
-}>();
-
-const formatDate = (dateString: string) => {
+const formatDate = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -43,7 +20,7 @@ const formatDate = (dateString: string) => {
     }) + ' WIB';
 };
 
-const formatCurrency = (amount: number) => {
+const formatCurrency = (amount) => {
     return new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
@@ -55,9 +32,8 @@ const formatCurrency = (amount: number) => {
 <template>
     <Head :title="`Pesanan #${order.public_id}`" />
 
-    <AuthenticatedLayout>
-        <div class="py-8 bg-gray-50 min-h-screen">
-            <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+        <div class="py-2">
+            <div class="max-w-3xl mx-auto">
                 
                 <div class="mb-6 flex items-center">
                     <Link :href="route('orders.index')" class="flex items-center text-sm text-gray-500 hover:text-gray-700">
@@ -153,5 +129,4 @@ const formatCurrency = (amount: number) => {
                 </div>
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

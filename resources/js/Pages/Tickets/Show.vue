@@ -1,44 +1,19 @@
-<script setup lang="ts">
+<script setup>
 import { ref, onMounted, computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ParticipantLayout from '@/Layouts/ParticipantLayout.vue';
 import { MapPin, Calendar, Clock, Download, ArrowLeft, Maximize2, ExternalLink, QrCode } from 'lucide-vue-next';
 import QrcodeVue from 'qrcode.vue';
 import axios from 'axios';
 
-interface Ticket {
-    public_id: string;
-    ticket_code: string;
-    status: string;
-    attendee_name: string;
-    attendee_email: string;
-    issued_at: string;
-    pdf_available: boolean;
-    can_access_online: boolean;
-    qr_version: number;
-    ticket_type: {
-        name: string;
-        price: number;
-    } | null;
-    event: {
-        title: string;
-        starts_at: string;
-        venue_name: string;
-        city: string;
-        format: string;
-    } | null;
-    order: {
-        public_id: string;
-        status: string;
-    } | null;
-}
+defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps<{
-    ticket: Ticket;
-}>();
+const props = defineProps({
+    ticket: Object,
+});
 
-const qrData = ref<any>(null);
-const onlineAccess = ref<any>(null);
+const qrData = ref(null);
+const onlineAccess = ref(null);
 const isLoadingQr = ref(false);
 const isLoadingOnlineAccess = ref(false);
 
@@ -77,7 +52,7 @@ onMounted(() => {
     }
 });
 
-const formatDate = (dateString: string) => {
+const formatDate = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleDateString('id-ID', {
         weekday: 'long',
@@ -87,7 +62,7 @@ const formatDate = (dateString: string) => {
     });
 };
 
-const formatTime = (dateString: string) => {
+const formatTime = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleTimeString('id-ID', {
         hour: '2-digit',
@@ -117,9 +92,8 @@ const getQrPayload = () => {
 <template>
     <Head :title="`Tiket - ${ticket.event?.title}`" />
 
-    <AuthenticatedLayout>
-        <div class="py-8 bg-gray-50 min-h-screen">
-            <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+        <div class="py-2">
+            <div class="max-w-3xl mx-auto">
                 
                 <div class="mb-6 flex items-center">
                     <Link :href="route('tickets.index')" class="flex items-center text-sm text-gray-500 hover:text-gray-700">
@@ -269,5 +243,4 @@ const getQrPayload = () => {
 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

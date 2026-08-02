@@ -37,6 +37,11 @@ const formatTime = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
 };
+
+const getImageUrl = (path) => {
+    if (!path) return 'https://placehold.co/1200x600/f3f4f6/9ca3af?text=No+Image';
+    return path.startsWith('http') ? path : `/storage/${path}`;
+};
 </script>
 
 <template>
@@ -54,7 +59,7 @@ const formatTime = (dateString) => {
             <!-- Main -->
             <div class="lg:col-span-2">
                 <div class="aspect-[16/7] bg-canvas rounded-lg overflow-hidden mb-6">
-                    <img v-if="event.banner_path" :src="event.banner_path" :alt="event.title" class="w-full h-full object-cover" />
+                    <img :src="getImageUrl(event.banner_path)" :alt="event.title" class="w-full h-full object-cover" />
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 mb-3">

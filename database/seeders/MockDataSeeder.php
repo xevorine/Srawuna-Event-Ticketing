@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\Organization;
 use App\Models\TicketType;
 use App\Models\User;
+use App\Enums\EventStatus;
 use Illuminate\Support\Str;
 
 class MockDataSeeder extends Seeder
@@ -134,7 +135,7 @@ class MockDataSeeder extends Seeder
                 'summary' => Str::limit($mockEvent['description'], 150),
                 'terms' => $mockEvent['terms'],
                 'refund_policy' => $mockEvent['refund_policy'],
-                'status' => 'Published',
+                'status' => EventStatus::Published->value,
                 'published_at' => now(),
                 'created_by' => $organizerUser->id,
             ]);

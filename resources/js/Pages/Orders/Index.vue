@@ -1,23 +1,15 @@
-<script setup lang="ts">
+<script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ParticipantLayout from '@/Layouts/ParticipantLayout.vue';
 import { ShoppingBag, ChevronRight } from 'lucide-vue-next';
 
-interface Order {
-    public_id: string;
-    status: string;
-    total_amount: number;
-    created_at: string;
-    event: {
-        title: string;
-    } | null;
-}
+defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps<{
-    orders: Order[];
-}>();
+const props = defineProps({
+    orders: Array,
+});
 
-const formatDate = (dateString: string) => {
+const formatDate = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -28,7 +20,7 @@ const formatDate = (dateString: string) => {
     }) + ' WIB';
 };
 
-const formatCurrency = (amount: number) => {
+const formatCurrency = (amount) => {
     return new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
@@ -40,13 +32,13 @@ const formatCurrency = (amount: number) => {
 <template>
     <Head title="Riwayat Pesanan" />
 
-    <AuthenticatedLayout>
-        <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Riwayat Pesanan</h2>
-        </template>
+    <div class="mb-8">
+        <h1 class="text-2xl font-semibold text-ink-950 mb-1">Riwayat Pesanan</h1>
+        <p class="text-ink-700 text-sm">Lihat daftar transaksi dan status pesanan tiket Anda.</p>
+    </div>
 
-        <div class="py-12">
-            <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-2">
+        <div class="max-w-4xl mx-auto">
                 
                 <!-- Empty State -->
                 <div v-if="orders.length === 0" class="text-center py-12 bg-white rounded-lg border border-gray-200">
@@ -107,5 +99,4 @@ const formatCurrency = (amount: number) => {
                 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

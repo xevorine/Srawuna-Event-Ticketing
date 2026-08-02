@@ -1,30 +1,14 @@
-<script setup lang="ts">
+<script setup>
 import { ref, computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ParticipantLayout from '@/Layouts/ParticipantLayout.vue';
 import { MapPin, Calendar, Clock, Ticket as TicketIcon } from 'lucide-vue-next';
 
-interface Ticket {
-    public_id: string;
-    ticket_code: string;
-    status: string;
-    attendee_name: string;
-    attendee_email: string;
-    issued_at: string;
-    ticket_type: {
-        name: string;
-    } | null;
-    event: {
-        title: string;
-        starts_at: string;
-        venue_name: string;
-        city: string;
-    } | null;
-}
+defineOptions({ layout: ParticipantLayout });
 
-const props = defineProps<{
-    tickets: Ticket[];
-}>();
+const props = defineProps({
+    tickets: Array,
+});
 
 const activeTab = ref('upcoming');
 
@@ -46,7 +30,7 @@ const pastTickets = computed(() => {
 
 const displayedTickets = computed(() => activeTab.value === 'upcoming' ? upcomingTickets.value : pastTickets.value);
 
-const formatDate = (dateString: string) => {
+const formatDate = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -55,7 +39,7 @@ const formatDate = (dateString: string) => {
     });
 };
 
-const formatTime = (dateString: string) => {
+const formatTime = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleTimeString('id-ID', {
         hour: '2-digit',
@@ -67,13 +51,13 @@ const formatTime = (dateString: string) => {
 <template>
     <Head title="Tiket Saya" />
 
-    <AuthenticatedLayout>
-        <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tiket Saya</h2>
-        </template>
+    <div class="mb-8">
+        <h1 class="text-2xl font-semibold text-ink-950 mb-1">Tiket Saya</h1>
+        <p class="text-ink-700 text-sm">Kelola tiket Anda untuk acara yang akan datang maupun riwayat masa lalu.</p>
+    </div>
 
-        <div class="py-12">
-            <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-2">
+        <div class="max-w-4xl mx-auto">
                 
                 <!-- Tabs -->
                 <div class="flex space-x-4 border-b border-gray-200 mb-6">
@@ -160,5 +144,4 @@ const formatTime = (dateString: string) => {
                 
             </div>
         </div>
-    </AuthenticatedLayout>
 </template>

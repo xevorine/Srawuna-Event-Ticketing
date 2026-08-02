@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Event;
+use App\Enums\EventStatus;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -12,7 +13,7 @@ class EventCatalogController extends Controller
     public function index(Request $request)
     {
         $events = Event::with(['category', 'organization', 'ticketTypes'])
-            ->where('status', 'Published');
+            ->where('status', EventStatus::Published->value);
 
         if ($request->filled('search')) {
             $events->where('title', 'ilike', '%'.$request->search.'%');
@@ -46,7 +47,7 @@ class EventCatalogController extends Controller
 
     public function show(Event $event)
     {
-        if ($event->status !== 'Published') {
+        if ($event->status !== EventStatus::Published->value) {
             abort(404);
         }
 

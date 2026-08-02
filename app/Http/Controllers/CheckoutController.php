@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Orders\CreateOrder;
 use App\Models\Event;
+use App\Enums\EventStatus;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -11,7 +12,7 @@ class CheckoutController extends Controller
 {
     public function create(Request $request, Event $event)
     {
-        abort_if($event->status->value !== 'Published', 404);
+        abort_if($event->status !== EventStatus::Published->value, 404);
 
         $tickets = $request->query('tickets', []);
 
