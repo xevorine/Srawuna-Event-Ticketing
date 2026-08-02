@@ -2,6 +2,8 @@
 
 return [
 
+    'payment_gateway' => env('PAYMENT_GATEWAY', 'mock'),
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

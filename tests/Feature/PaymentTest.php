@@ -95,9 +95,17 @@ class PaymentTest extends TestCase
             'status' => 'pending',
         ]);
 
+        $statusCode = '200';
+        $grossAmount = '100000.00';
+        $serverKey = 'test-midtrans-server-key';
+        config(['services.midtrans.server_key' => $serverKey]);
+
         $response = $this->postJson('/api/webhooks/payment', [
-            'transaction_id' => 'tx-123',
-            'status' => 'settlement',
+            'order_id' => 'tx-123',
+            'status_code' => $statusCode,
+            'gross_amount' => $grossAmount,
+            'transaction_status' => 'settlement',
+            'signature_key' => hash('sha512', 'tx-123'.$statusCode.$grossAmount.$serverKey),
         ]);
 
         $response->assertStatus(200);

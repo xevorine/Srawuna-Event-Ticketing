@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,14 +34,16 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $user = Auth::user();
+        /** @var User $user */
+        $user = $request->user();
+
         if ($user->isAdmin()) {
             return redirect()->intended(route('admin.dashboard', absolute: false));
         } elseif ($user->isOrganizer()) {
             return redirect()->intended(route('organizer.dashboard', absolute: false));
         }
 
-        return redirect()->intended(route('events', absolute: false)); // 'events' is the name of the root '/' route
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
     /**
