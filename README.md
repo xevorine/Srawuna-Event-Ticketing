@@ -1,11 +1,11 @@
 # Srawuna
 
-Srawuna adalah blueprint sistem manajemen event dan ticketing berbasis Laravel.
-Alur utamanya mencakup pembuatan event, reservation kuota, pembayaran, penerbitan
-tiket QR, check-in realtime, dashboard penjualan, dan export laporan.
+Srawuna adalah sistem manajemen event dan ticketing berbasis Laravel.
+Alur utamanya mencakup pembuatan event, reservation kuota, pembayaran via Midtrans,
+penerbitan tiket QR, check-in realtime, dashboard penjualan, dan export laporan.
 
-> Status saat ini: design blueprint. Laravel application belum di-scaffold.
-> Versi blueprint: 1.2.1.
+> Status saat ini: aplikasi aktif dalam pengembangan. Core features sudah berjalan.
+> Versi: 1.3.0.
 
 ## Fitur Utama
 
@@ -36,15 +36,18 @@ yang berubah langsung setelah scan. Screenshot dan GIF akan ditambahkan setelah
 implementasi UI tersedia; dokumen ini tidak menampilkan mock seolah aplikasi sudah
 berjalan.
 
-## Stack Rencana
+## Stack Aktual
 
-- Laravel dan PHP 8.3+
-- PostgreSQL
-- Redis
-- Inertia.js, Vue 3, TypeScript
-- Tailwind CSS
-- Laravel Reverb
-- S3-compatible private storage
+- **Backend:** Laravel 11, PHP 8.3+
+- **Frontend:** Inertia.js, Vue 3, TypeScript, Vite
+- **UI:** Tailwind CSS
+- **Database:** PostgreSQL 16+
+- **Queue & Cache:** Redis
+- **Realtime:** Laravel Reverb
+- **File Storage:** S3-compatible private storage
+- **Payment:** Midtrans Snap (Sandbox) + Mock Adapter (development lokal)
+- **Email:** Laravel Mail + transactional email provider
+- **Export:** Laravel Excel + PDF renderer
 
 ## Dokumentasi
 
@@ -81,21 +84,62 @@ Peta branch, dependency, serta aturan merge tersedia di
 
 ## Menjalankan Lokal
 
-Belum tersedia karena aplikasi Laravel belum dibuat. Setelah scaffold tersedia,
-bagian ini akan memuat kebutuhan environment, setup `.env`, migration, seeder,
-worker, Reverb, dan perintah development yang benar-benar telah diverifikasi.
+### Prasyarat
+- PHP 8.3+
+- PostgreSQL 16+
+- Redis
+- Node.js 18+ dan npm
+- Composer
+
+### Setup
+
+```bash
+# 1. Install dependencies
+composer install
+npm install
+
+# 2. Buat file .env dari contoh
+cp .env.example .env
+
+# 3. Generate app key
+php artisan key:generate
+
+# 4. Atur koneksi database dan Midtrans di .env
+# DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+# MIDTRANS_SERVER_KEY, MIDTRANS_CLIENT_KEY
+
+# 5. Jalankan migrasi dan seeder
+php artisan migrate --seed
+
+# 6. Build frontend assets
+npm run build
+
+# 7. Jalankan server lokal
+php artisan serve
+```
+
+### Development dengan Mock Payment
+Untuk menguji alur pembayaran tanpa koneksi ke Midtrans, set di `.env`:
+```env
+MIDTRANS_MOCK=true
+```
+Ini mengaktifkan `MockGatewayAdapter` yang mensimulasikan UI pembayaran secara lokal.
+
+### Menguji Webhook Midtrans
+Gunakan tunneling seperti Cloudflare Tunnel untuk mengekspos localhost:
+```bash
+cloudflared tunnel --url http://127.0.0.1:8000
+```
+Masukkan URL yang dihasilkan ke Midtrans Sandbox → Settings → Payment → Notification URL
+(format: `https://<tunnel-url>/webhooks/midtrans`).
 
 ## Roadmap Build
 
-1. Auth, role, organisasi, dan komisi.
-2. Event, ticket type, dan inventori.
-3. Checkout, reservation, dan payment adapter.
-4. Ticket issuance, QR, dan email.
-5. Scanner serta check-in realtime.
-6. Dashboard, export, dan hardening.
-7. Promo setelah core MVP stabil.
-
-## Open Questions
-
-- Provider sandbox pertama: Midtrans atau Xendit?
-- Participant fee diaktifkan atau harga tiket dibuat all-in?
+- [x] Auth, role, organisasi, dan komisi.
+- [x] Event, ticket type, dan inventori.
+- [x] Checkout, reservation, dan payment adapter (Midtrans Snap + Mock).
+- [x] Ticket issuance, QR, dan email.
+- [x] Scanner serta check-in realtime.
+- [x] Dashboard penjualan, refund flow, dan organizer settings.
+- [ ] Export laporan (PDF/Excel) — in progress.
+- [ ] Production hardening, rate limiting, dan audit log lengkap.

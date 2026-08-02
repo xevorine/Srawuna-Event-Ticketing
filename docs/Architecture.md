@@ -2,11 +2,11 @@
 
 ## Metadata
 
-- Versi: 1.2.1
-- Diperbarui: 28 Juli 2026
+- Versi: 1.3.0
+- Diperbarui: 2 Agustus 2026
 - Pola utama: Laravel modular monolith
-- Catatan revisi: promo guard, organizer refund workflow, order state, scan
-  retention, dan hybrid access
+- Catatan revisi: payment integration Midtrans Snap, provider_order_id, mock adapter,
+  webhook signature validation, callback URL fixes, TS build fixes
 
 Kebutuhan produk berada di [Prd.md](./Prd.md), aturan state di
 [Rules.md](./Rules.md), dan constraint data di [Schema.md](./Schema.md).
@@ -32,7 +32,7 @@ jika beban atau ownership tim nanti membenarkannya.
 
 | Area | Pilihan |
 |---|---|
-| Backend | Laravel versi stabil yang didukung |
+| Backend | Laravel 11, PHP 8.3+ |
 | Runtime | PHP 8.3+ |
 | Frontend | Inertia.js, Vue 3, TypeScript |
 | UI | Tailwind CSS |
@@ -40,7 +40,7 @@ jika beban atau ownership tim nanti membenarkannya.
 | Queue dan cache | Redis |
 | Realtime | Laravel Reverb |
 | File | S3-compatible private storage |
-| Payment | Dummy adapter dan provider sandbox |
+| Payment | Midtrans Snap (Sandbox) + MockGatewayAdapter (lokal) |
 | Email | Laravel Mail dan transactional email provider |
 | Export | Laravel Excel dan PDF renderer |
 | Test | Pest/PHPUnit dan browser test |
@@ -123,6 +123,7 @@ Use case memakai action seperti:
 - `CompleteFreeOrder`
 - `ExpireOrder`
 - `CancelPendingOrder`
+- `InitiatePayment`
 - `HandlePaymentWebhook`
 - `IssueTickets`
 - `RepairMissingTickets`

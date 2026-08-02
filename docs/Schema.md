@@ -2,11 +2,11 @@
 
 ## Metadata
 
-- Versi: 1.2.1
-- Diperbarui: 28 Juli 2026
+- Versi: 1.3.0
+- Diperbarui: 2 Agustus 2026
 - Database target: PostgreSQL
-- Catatan revisi: order state, refund status/source, retention attempt, ERD, dan
-  hybrid
+- Catatan revisi: tabel payment_attempts (actual implementation), tambahan kolom
+  provider_order_id, penyesuaian nama tabel dari payments ke payment_attempts
 
 Skema ini mengimplementasikan invariant pada [Rules.md](./Rules.md).
 
@@ -326,27 +326,37 @@ memindahkannya ke `redeemed_count`; expiry/cancel melepaskan reserved count.
 
 ## 9. Payment
 
-### `payments`
+### `payment_attempts`
+
+> Nama tabel aktual dalam implementasi adalah `payment_attempts` (bukan `payments`).
 
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | id | bigint | PK |
 | public_id | uuid | unique |
 | order_id | bigint | FK orders |
+| provider_order_id | varchar | nullable, unique — ID transaksi dari payment gateway (non-UUID safe) |
+| gateway | varchar(150) | nama class adapter, e.g. `MidtransGatewayAdapter` |
+| transaction_id | varchar(150) | nullable — ID internal atau alias |
 | attempt_number | integer | > 0 |
-| provider | varchar(30) | dummy, midtrans, xendit, atau adapter lain |
+| provider | varchar(30) | midtrans, mock, free, atau adapter lain |
 | provider_reference | varchar(150) | nullable |
-| status | varchar(30) | pending, paid, failed, expired, refunded |
+| status | varchar(30) | pending, success, failed, expired |
 | amount | bigint | >= 0 |
-| currency | char(3) | required |
+| currency | char(3) | IDR |
 | payment_method | varchar(50) | nullable |
-| checkout_url | text | nullable |
+| payload | jsonb | snap_token, redirect_url, dan data provider — tidak dipindahkan ke tabel terpisah pada MVP |
 | expires_at, paid_at, failed_at | timestamptz | nullable |
-| provider_metadata | jsonb | data aman saja |
 | created_at, updated_at | timestamptz | required |
 
-Unique `(order_id, attempt_number)` dan `(provider, provider_reference)` jika
-reference tersedia.
+Unique `(order_id, attempt_number)`. `provider_order_id` unique untuk mencegah duplikasi
+notifikasi webhook. Kolom ini bertipe `string` (bukan `uuid`) karena Midtrans dapat mengirimkan
+ID non-UUID, terutama pada payload *notification test* dari dashboard.
+
+**Kenapa `provider_order_id` terpisah dari `transaction_id`?** Midtrans mengirim `order_id`
+sebagai identifier pada webhook payload. Nilai ini bisa berupa UUID (order normal) atau string
+arbitrer (tes notifikasi). Kolom `provider_order_id` menyimpan nilai apa adanya dari gateway
+sehingga webhook handler dapat mencari attempt tanpa memaksa cast ke tipe UUID PostgreSQL.
 
 ### `payment_webhook_events`
 
