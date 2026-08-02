@@ -119,7 +119,7 @@ const formatCurrency = (amount) => {
                                     <span class="font-medium text-gray-900">{{ item.ticket_type.name }}</span>
                                     <span class="text-gray-500 ml-2">x {{ item.quantity }}</span>
                                 </div>
-                                <span class="text-gray-900">{{ formatCurrency(item.total_price) }}</span>
+                                <span class="text-gray-900">{{ formatCurrency(item.subtotal) }}</span>
                             </div>
                             
                             <div v-if="order.participant_fee > 0" class="flex justify-between items-center text-sm border-t border-dashed border-gray-200 pt-4">
