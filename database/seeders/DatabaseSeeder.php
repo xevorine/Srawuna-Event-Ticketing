@@ -62,9 +62,9 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 4. Mock Data for Figma UI Testing (Removed to allow manual input)
-        // $this->call([
-        //     MockDataSeeder::class,
-        // ]);
+        // 4. Mock Data for Figma UI Testing
+        $this->call([
+            MockDataSeeder::class,
+        ]);
     }
 }

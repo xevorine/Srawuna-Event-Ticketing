@@ -45,7 +45,10 @@ class SocialiteController extends Controller
                 ]);
 
                 // Assign default role participant
-                $user->assignRole('participant');
+                $participantRole = \App\Models\Role::where('name', 'participant')->first();
+                if ($participantRole) {
+                    $user->roles()->attach($participantRole);
+                }
             }
 
             Auth::login($user);
